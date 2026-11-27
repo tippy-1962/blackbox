@@ -2,574 +2,249 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-
-<meta
-  name="viewport"
-  content="width=device-width,initial-scale=1,viewport-fit=cover"
->
-
-<title>Choose What's Next</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Black Box Jukebox</title>
 
 <style>
-  * {
-    box-sizing: border-box;
-  }
-
-  html,
-  body {
-    margin: 0;
-    width: 100%;
-    height: 100%;
-    overflow: hidden;
-    background: #111;
-    color: white;
-    font-family: Arial, sans-serif;
-  }
-
-  #camera,
-  #effect {
-    position: fixed;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-  }
-
-  #camera {
-    object-fit: cover;
-    z-index: 0;
-  }
-
-  #effect {
-    z-index: 2;
-    pointer-events: none;
-  }
-
-  #welcome {
-    position: fixed;
-    inset: 0;
-    z-index: 10;
-    background: #111;
-    display: grid;
-    place-items: center;
-    text-align: center;
-    padding: 26px;
-  }
-
-  h1 {
-    font-size: 38px;
-    line-height: 1.1;
-  }
-
-  p {
-    line-height: 1.5;
-    color: #ccc;
-  }
-
-  button {
-    border: 0;
-    border-radius: 28px;
-    background: #ffb52e;
-    color: #111;
-    padding: 15px 28px;
-    font-size: 16px;
-    font-weight: bold;
-    cursor: pointer;
-  }
-
-  button:disabled {
-    opacity: 0.5;
-  }
-
-  #hint {
-    position: fixed;
-    top: max(24px, env(safe-area-inset-top));
-    left: 16px;
-    right: 16px;
-    z-index: 4;
-    text-align: center;
-    pointer-events: none;
-  }
-
-  #hint span {
-    display: inline-block;
-    background: #111c;
-    padding: 10px 16px;
-    border-radius: 20px;
-    font-size: 14px;
-  }
-
-  #message {
-    position: fixed;
-    left: 5%;
-    width: 90%;
-    top: 68%;
-    z-index: 5;
-    text-align: center;
-    pointer-events: none;
-    opacity: 0;
-
-    transform:
-      translateY(12px)
-      scale(0.85);
-
-    transition:
-      opacity 0.4s,
-      transform 0.5s;
-  }
-
-  #message.visible {
-    opacity: 1;
-
-    transform:
-      translateY(0)
-      scale(1);
-  }
-
-  #message strong {
-    display: block;
-    color: #ffb52e;
-    font-size: clamp(27px, 8vw, 43px);
-    font-weight: 900;
-    line-height: 1;
-
-    text-shadow:
-      0 2px 8px black,
-      0 0 18px #ffb52e66;
-  }
-
-  #message small {
-    display: block;
-    margin-top: 12px;
-    font-size: 11px;
-    letter-spacing: 2px;
-    text-shadow: 0 2px 6px black;
-  }
-
-  #error {
-    color: #ffd2a8;
-    max-width: 340px;
-  }
-
-  [hidden] {
-    display: none !important;
-  }
+*{box-sizing:border-box}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:white;font-family:Arial,sans-serif}
+button{font:600 15px Arial;color:white;cursor:pointer;border:0}
+button:disabled{opacity:.4;cursor:default}
+[hidden]{display:none!important}
+#camera{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
+#view{position:fixed;inset:0;width:100%;height:100%;background:#111}
+#welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#111;padding:26px;text-align:center}
+h1{font-size:38px;line-height:1.1;margin-bottom:14px}
+p{line-height:1.5;color:#ccc}
+.yellow{background:#ffcf67;color:#171717;border-radius:28px;padding:15px 26px}
+#error{max-width:340px;color:#ffd2a8;font-size:14px}
+#hud{position:fixed;inset:0;z-index:3;pointer-events:none}
+.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+.round{width:44px;height:44px;border-radius:50%;background:#1119;pointer-events:auto;font-size:22px}
+.pill{background:#1119;border-radius:24px;padding:11px 18px;font-size:14px}
+#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 57px);width:100%;text-align:center;font-size:13px;text-shadow:0 1px 5px black}
+#bottom{position:absolute;bottom:0;left:0;right:0;padding:16px 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111c);pointer-events:auto}
+.modes{display:flex;justify-content:center;gap:28px;margin:10px 0 18px}
+.modes button{background:none;padding:8px 0;font-size:14px}
+.modes .selected{color:#ffcf67;border-bottom:2px solid #ffcf67}
+.capture-row{display:flex;justify-content:space-between;align-items:center;max-width:380px;margin:auto}
+.side{width:48px;height:48px;border-radius:14px;background:#ffffff22;font-size:24px}
+#shutter{width:78px;height:78px;background:transparent;border:3px solid white;border-radius:50%;padding:5px}
+#shutter span{display:block;width:100%;height:100%;background:white;border-radius:50%;transition:.15s}
+#shutter.video span{background:#ff4b47}
+#shutter.recording span{border-radius:8px;transform:scale(.55)}
+#timer{text-align:center;font-size:13px;margin-bottom:10px;color:#ffcf67;min-height:16px}
+#review{position:fixed;inset:0;z-index:6;background:#111}
+#photoPreview,#videoPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+#review .top{z-index:2}
+#reviewBottom{position:absolute;bottom:0;left:0;right:0;padding:28px 20px max(26px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111f);text-align:center}
+.actions{display:flex;gap:12px;justify-content:center}
+.actions button{min-width:125px}
+#share{border:1px solid white;background:#ffffff15;border-radius:28px;padding:15px 26px}
+#retake{background:none;margin-top:18px;padding:8px;text-decoration:underline}
+#toast{position:fixed;left:20px;right:20px;top:45%;z-index:20;text-align:center;pointer-events:none}
+#toast span{display:inline-block;max-width:360px;background:#111e;border:1px solid #ffffff33;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.4}
+#flash{position:fixed;inset:0;z-index:5;background:white;opacity:0;pointer-events:none;transition:opacity .2s}
 </style>
 </head>
 
 <body>
 
-<video
-  id="camera"
-  autoplay
-  muted
-  playsinline
-  webkit-playsinline
-></video>
-
-<canvas id="effect"></canvas>
+<video id="camera" autoplay muted playsinline webkit-playsinline></video>
+<canvas id="view"></canvas>
 
 <div id="welcome">
   <div>
-    <h1>There's more<br>to this box.</h1>
-
-    <button id="start">Start camera</button>
-
-    <p>A project from TIP Marketing.</p>
-
+    <h1>Find your<br>campus rhythm.</h1>
+    <p>Point your camera at the black box.</p>
+    <button id="start" class="yellow">Start camera</button>
     <p id="error" role="alert"></p>
   </div>
 </div>
 
-<div id="hint" hidden>
-  <span id="status" role="status">
-    Looking for the black box…
-  </span>
+<div id="hud" hidden>
+  <div class="top">
+    <button id="close" class="round" aria-label="Close camera">×</button>
+    <span class="pill">Jukebox Mode</span>
+    <button id="sound" class="round" aria-label="Mute music" aria-pressed="true">♫</button>
+  </div>
+
+  <div id="status" role="status">Looking for the black box…</div>
+
+  <div id="bottom">
+    <div class="modes">
+      <button id="photoMode" class="selected">PHOTO</button>
+      <button id="videoMode">VIDEO</button>
+    </div>
+
+    <div id="timer"></div>
+
+    <div class="capture-row">
+      <button id="gallery" class="side" aria-label="Last capture" disabled>▧</button>
+      <button id="shutter" aria-label="Take photo"><span></span></button>
+      <button id="switchCamera" class="side" aria-label="Switch camera">↻</button>
+    </div>
+  </div>
 </div>
 
-<div id="message">
-  <strong>
-    SOMETHING BIG<br>
-    IS COMING.
-  </strong>
+<div id="review" hidden>
+  <img id="photoPreview" alt="Captured photo" hidden>
+  <video id="videoPreview" playsinline controls hidden></video>
 
-  <small>CHOOSE WHAT'S NEXT</small>
+  <div class="top">
+    <button id="back" class="round" aria-label="Back to camera">‹</button>
+    <span class="pill">Preview</span>
+    <span style="width:44px"></span>
+  </div>
+
+  <div id="reviewBottom">
+    <div class="actions">
+      <button id="save" class="yellow">Save</button>
+      <button id="share">Share</button>
+    </div>
+
+    <button id="retake">Retake</button>
+  </div>
 </div>
+
+<div id="flash"></div>
+<div id="toast" hidden><span></span></div>
 
 <script>
 "use strict";
 
-const CONFIG = {
-  rise: 1350,
+const $=id=>document.getElementById(id);
+const video=$("camera"),canvas=$("view");
+const ctx=canvas.getContext("2d",{alpha:false});
+const scan=document.createElement("canvas");
+const scanCtx=scan.getContext("2d",{willReadFrequently:true});
 
-  plainHold: 500,
+let stream=null,active=false,reviewing=false;
+let front=false,mode="photo",busy=false;
+let target=null,candidate=null,hits=0;
+let lastSeen=0,lastCandidate=0,lastScan=0,detectorFailed=false;
+let recorder=null,recording=false,stopping=false;
+let recordStream=null,chunks=[],recordStarted=0,limitTimer=null;
+let lastBlob=null,lastFile=null,lastURL=null,toastTimer=null;
+let audio=null,master=null,audioOutput=null,musicTimer=null;
+let nextNote=0,noteIndex=0,soundOn=true;
 
-  glow: 900,
-  shake: 650,
-  split: 850,
+const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 
-  logoDelay: 650,
-  logoIn: 1000,
-
-  pulseMs: 3000,
-
-  // Sunset yellow.
-  yellow: "#ffb52e"
-};
-
-const $ = id => document.getElementById(id);
-
-const video = $("camera");
-const canvas = $("effect");
-const ctx = canvas.getContext("2d");
-
-const scan = document.createElement("canvas");
-
-const scanCtx = scan.getContext("2d", {
-  willReadFrequently: true
-});
-
-let W = innerWidth;
-let H = innerHeight;
-
-let stream = null;
-let active = false;
-let failed = false;
-
-let candidate = null;
-let target = null;
-
-let confidence = 0;
-let candidateSeen = 0;
-let lastScan = 0;
-
-let triggered = false;
-let startedAt = 0;
-
-let motionAllowed = false;
-let motionReceived = false;
-
-let motionBase = null;
-let motionLatest = null;
-
-let previousAlpha = null;
-let unwrappedAlpha = 0;
-
-let viewYaw = 0;
-let viewPitch = 0;
-
-let logoShown = false;
-let previousFrame = null;
-
-let audio = null;
-let shakeSound = false;
-let splitSound = false;
-
-const clamp = (value, min = 0, max = 1) => {
-  return Math.max(min, Math.min(max, value));
-};
-
-const ease = value => {
-  return 1 - Math.pow(1 - clamp(value), 3);
-};
-
-const status = text => {
-  if ($("status").textContent !== text) {
-    $("status").textContent = text;
-  }
-};
-
-function timing(t) {
-  const glowAt =
-    CONFIG.rise + CONFIG.plainHold;
-
-  const shakeAt =
-    glowAt + CONFIG.glow;
-
-  const splitAt =
-    shakeAt + CONFIG.shake;
-
-  const logoAt =
-    splitAt +
-    CONFIG.split +
-    CONFIG.logoDelay;
-
-  return {
-    glowAt,
-    shakeAt,
-    splitAt,
-    logoAt,
-
-    rise: clamp(t / CONFIG.rise),
-
-    glow:
-      t < glowAt
-        ? 0
-        : clamp((t - glowAt) / 500),
-
-    shaking:
-      t >= shakeAt &&
-      t < splitAt,
-
-    split: clamp(
-      (t - splitAt) / CONFIG.split
-    ),
-
-    reveal:
-      t >= splitAt + 220,
-
-    logo: clamp(
-      (t - logoAt) / CONFIG.logoIn
-    )
-  };
+function tell(text){
+  $("toast").firstElementChild.textContent=text;
+  $("toast").hidden=false;
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>$("toast").hidden=true,3500);
 }
 
-function resize() {
-  W = innerWidth;
-  H = innerHeight;
-
-  const dpr = Math.min(
-    devicePixelRatio || 1,
-    2
-  );
-
-  canvas.width = Math.round(W * dpr);
-  canvas.height = Math.round(H * dpr);
-
-  ctx.setTransform(
-    dpr, 0,
-    0, dpr,
-    0, 0
-  );
-
-  scan.width = 160;
-
-  scan.height = Math.max(
-    64,
-    Math.round(160 * H / W)
-  );
+function status(text){
+  if($("status").textContent!==text)$("status").textContent=text;
 }
 
-function reset() {
-  candidate = null;
-  target = null;
-
-  confidence = 0;
-  candidateSeen = 0;
-  lastScan = 0;
-
-  triggered = false;
-  failed = false;
-
-  startedAt = 0;
-  logoShown = false;
-
-  motionBase = null;
-
-  viewYaw = 0;
-  viewPitch = 0;
-
-  previousFrame = null;
-
-  shakeSound = false;
-  splitSound = false;
-
-  video.style.transform = "";
-
-  $("message").classList.remove("visible");
-
-  status("Looking for the black box…");
+function resize(){
+  if(recording||stopping)return;
+  const ratio=innerHeight/innerWidth;
+  canvas.width=Math.round(Math.min(
+    innerWidth*Math.min(devicePixelRatio||1,2),
+    1080,
+    1920/ratio
+  ));
+  canvas.height=Math.round(canvas.width*ratio);
+  scan.width=160;
+  scan.height=Math.max(64,Math.round(160*ratio));
 }
 
-function overlap(a, b) {
-  if (!a || !b) {
-    return 0;
-  }
-
-  const intersection =
-    Math.max(
-      0,
-      Math.min(a.x + a.w, b.x + b.w) -
-      Math.max(a.x, b.x)
-    ) *
-    Math.max(
-      0,
-      Math.min(a.y + a.h, b.y + b.h) -
-      Math.max(a.y, b.y)
-    );
-
-  const union =
-    a.w * a.h +
-    b.w * b.h -
-    intersection;
-
-  return intersection / (union || 1);
+function overlap(a,b){
+  if(!a||!b)return 0;
+  const n=
+    Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*
+    Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+  return n/(a.w*a.h+b.w*b.h-n||1);
 }
 
-function detectBox(image) {
-  const {
-    width: w,
-    height: h,
-    data
-  } = image;
+function detect(image){
+  const {width:w,height:h,data}=image;
+  const N=w*h,gray=new Uint8Array(N),queue=new Int32Array(N);
 
-  const N = w * h;
-
-  const gray = new Uint8Array(N);
-  const queue = new Int32Array(N);
-
-  for (let i = 0; i < N; i++) {
-    gray[i] = Math.round(
-      0.2126 * data[i * 4] +
-      0.7152 * data[i * 4 + 1] +
-      0.0722 * data[i * 4 + 2]
+  for(let i=0;i<N;i++){
+    gray[i]=Math.round(
+      .2126*data[i*4]+
+      .7152*data[i*4+1]+
+      .0722*data[i*4+2]
     );
   }
 
-  let best = null;
-  let bestScore = 0;
+  let best=null,bestScore=0;
 
-  for (const threshold of [45, 75, 105]) {
-    const seen = new Uint8Array(N);
+  for(const threshold of [45,75,105]){
+    const seen=new Uint8Array(N);
 
-    for (let seed = 0; seed < N; seed++) {
-      if (
-        seen[seed] ||
-        gray[seed] > threshold
-      ) {
-        continue;
-      }
+    for(let seed=0;seed<N;seed++){
+      if(seen[seed]||gray[seed]>threshold)continue;
 
-      let head = 0;
-      let tail = 0;
-      let count = 0;
-      let sum = 0;
+      let head=0,tail=0,n=0,sum=0;
+      let x0=w,y0=h,x1=0,y1=0;
 
-      let x0 = w;
-      let y0 = h;
-      let x1 = 0;
-      let y1 = 0;
+      queue[tail++]=seed;
+      seen[seed]=1;
 
-      queue[tail++] = seed;
-      seen[seed] = 1;
+      while(head<tail){
+        const p=queue[head++],x=p%w,y=Math.floor(p/w);
+        n++;
+        sum+=gray[p];
+        x0=Math.min(x0,x);
+        x1=Math.max(x1,x);
+        y0=Math.min(y0,y);
+        y1=Math.max(y1,y);
 
-      while (head < tail) {
-        const p = queue[head++];
-
-        const x = p % w;
-        const y = Math.floor(p / w);
-
-        count++;
-        sum += gray[p];
-
-        x0 = Math.min(x0, x);
-        x1 = Math.max(x1, x);
-
-        y0 = Math.min(y0, y);
-        y1 = Math.max(y1, y);
-
-        const neighbors = [
-          x > 0 ? p - 1 : -1,
-          x < w - 1 ? p + 1 : -1,
-          y > 0 ? p - w : -1,
-          y < h - 1 ? p + w : -1
+        const neighbors=[
+          x>0?p-1:-1,
+          x<w-1?p+1:-1,
+          y>0?p-w:-1,
+          y<h-1?p+w:-1
         ];
 
-        for (const next of neighbors) {
-          if (
-            next >= 0 &&
-            !seen[next] &&
-            gray[next] <= threshold
-          ) {
-            seen[next] = 1;
-            queue[tail++] = next;
+        for(const q of neighbors){
+          if(q>=0&&!seen[q]&&gray[q]<=threshold){
+            seen[q]=1;
+            queue[tail++]=q;
           }
         }
       }
 
-      const bw = x1 - x0 + 1;
-      const bh = y1 - y0 + 1;
+      const bw=x1-x0+1,bh=y1-y0+1;
+      const area=bw*bh,fill=n/area,ratio=bw/bh;
 
-      const area = bw * bh;
-      const fill = count / area;
-      const ratio = bw / bh;
+      if(
+        area<N*.012||area>N*.8||
+        bw<w*.1||bh<h*.08||
+        ratio<.4||ratio>2.3||fill<.5
+      )continue;
 
-      if (
-        area < N * 0.012 ||
-        area > N * 0.8 ||
-        bw < w * 0.1 ||
-        bh < h * 0.08 ||
-        ratio < 0.4 ||
-        ratio > 2.3 ||
-        fill < 0.5
-      ) {
-        continue;
-      }
+      if(
+        Number(x0===0)+Number(x1===w-1)+
+        Number(y0===0)+Number(y1===h-1)>1
+      )continue;
 
-      const borders =
-        Number(x0 === 0) +
-        Number(x1 === w - 1) +
-        Number(y0 === 0) +
-        Number(y1 === h - 1);
+      let ring=0,samples=0;
 
-      if (borders > 1) {
-        continue;
-      }
-
-      let ring = 0;
-      let samples = 0;
-
-      for (
-        let y = Math.max(0, y0 - 3);
-        y <= Math.min(h - 1, y1 + 3);
-        y++
-      ) {
-        for (
-          let x = Math.max(0, x0 - 3);
-          x <= Math.min(w - 1, x1 + 3);
-          x++
-        ) {
-          if (
-            x >= x0 &&
-            x <= x1 &&
-            y >= y0 &&
-            y <= y1
-          ) {
-            continue;
-          }
-
-          ring += gray[y * w + x];
+      for(let y=Math.max(0,y0-3);y<=Math.min(h-1,y1+3);y++){
+        for(let x=Math.max(0,x0-3);x<=Math.min(w-1,x1+3);x++){
+          if(x>=x0&&x<=x1&&y>=y0&&y<=y1)continue;
+          ring+=gray[y*w+x];
           samples++;
         }
       }
 
-      const contrast = samples
-        ? ring / samples - sum / count
-        : 0;
+      const contrast=samples?ring/samples-sum/n:0;
+      if(contrast<12||sum/n>95)continue;
 
-      if (
-        contrast < 12 ||
-        sum / count > 95
-      ) {
-        continue;
-      }
+      const score=n*fill*(.7+Math.min(contrast,80)/80);
 
-      const score =
-        count *
-        fill *
-        (
-          0.7 +
-          Math.min(contrast, 80) / 80
-        );
-
-      if (score > bestScore) {
-        bestScore = score;
-
-        best = {
-          x: x0 / w,
-          y: y0 / h,
-          w: bw / w,
-          h: bh / h
-        };
+      if(score>bestScore){
+        bestScore=score;
+        best={x:x0/w,y:y0/h,w:bw/w,h:bh/h};
       }
     }
   }
@@ -577,906 +252,850 @@ function detectBox(image) {
   return best;
 }
 
-function inspect(now) {
-  if (
-    !video.videoWidth ||
-    !video.videoHeight ||
-    video.readyState < 2
-  ) {
+function inspect(now){
+  scanCtx.drawImage(canvas,0,0,scan.width,scan.height);
+
+  const found=detect(
+    scanCtx.getImageData(0,0,scan.width,scan.height)
+  );
+
+  if(!found){
+    if(now-lastCandidate>650){
+      candidate=null;
+      hits=0;
+    }
     return;
   }
 
-  const scale = Math.max(
-    W / video.videoWidth,
-    H / video.videoHeight
-  );
-
-  const sourceW = W / scale;
-  const sourceH = H / scale;
-
-  scanCtx.drawImage(
-    video,
-
-    (video.videoWidth - sourceW) / 2,
-    (video.videoHeight - sourceH) / 2,
-
-    sourceW,
-    sourceH,
-
-    0,
-    0,
-
-    scan.width,
-    scan.height
-  );
-
-  const found = detectBox(
-    scanCtx.getImageData(
-      0,
-      0,
-      scan.width,
-      scan.height
-    )
-  );
-
-  if (!found) {
-    if (now - candidateSeen > 650) {
-      candidate = null;
-      confidence = 0;
+  if(target&&overlap(target,found)>.15){
+    for(const k of ["x","y","w","h"]){
+      target[k]+=(found[k]-target[k])*.25;
     }
-
+    lastSeen=now;
     return;
   }
 
-  if (
-    overlap(candidate, found) > 0.25 &&
-    now - candidateSeen < 650
-  ) {
-    confidence += Math.min(
-      200,
-      now - candidateSeen
-    );
-  } else {
-    confidence = 0;
-  }
+  hits=overlap(candidate,found)>.25&&now-lastCandidate<650
+    ?hits+1:1;
 
-  candidate = found;
-  candidateSeen = now;
+  candidate=found;
+  lastCandidate=now;
 
-  status("Box-shaped object found…");
-
-  if (confidence >= 450) {
-    target = { ...found };
-
-    triggered = true;
-    startedAt = now;
-
-    status("Watch the box.");
+  if(hits>=3){
+    target={...found};
+    lastSeen=now;
   }
 }
 
-async function allowMotion() {
-  try {
-    if (!window.DeviceOrientationEvent) {
-      return false;
-    }
-
-    if (
-      typeof DeviceOrientationEvent
-        .requestPermission === "function"
-    ) {
-      const permission =
-        await DeviceOrientationEvent
-          .requestPermission();
-
-      return permission === "granted";
-    }
-
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-addEventListener("deviceorientation", event => {
-  if (
-    !motionAllowed ||
-    event.beta === null ||
-    event.gamma === null
-  ) {
-    return;
-  }
-
-  const alpha = event.alpha ?? 0;
-
-  if (previousAlpha !== null) {
-    unwrappedAlpha += (
-      (alpha - previousAlpha + 540) % 360
-    ) - 180;
-  }
-
-  previousAlpha = alpha;
-  motionReceived = true;
-
-  motionLatest = {
-    alpha: unwrappedAlpha,
-    beta: event.beta,
-    gamma: event.gamma
-  };
-
-  if (!motionBase) {
-    motionBase = { ...motionLatest };
-  }
-});
-
-function tone(from, to, duration, volume) {
-  if (
-    !audio ||
-    audio.state !== "running"
-  ) {
-    return;
-  }
-
-  const now = audio.currentTime;
-
-  const oscillator =
-    audio.createOscillator();
-
-  const gain =
-    audio.createGain();
-
-  oscillator.frequency.setValueAtTime(
-    from,
-    now
-  );
-
-  oscillator.frequency.exponentialRampToValueAtTime(
-    to,
-    now + duration
-  );
-
-  gain.gain.setValueAtTime(
-    0.001,
-    now
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    volume,
-    now + 0.03
-  );
-
-  gain.gain.exponentialRampToValueAtTime(
-    0.001,
-    now + duration
-  );
-
-  oscillator.connect(gain);
-  gain.connect(audio.destination);
-
-  oscillator.start(now);
-  oscillator.stop(now + duration + 0.05);
-
-  oscillator.onended = () => {
-    oscillator.disconnect();
-    gain.disconnect();
-  };
-}
-
-function cuboid(
-  cx, cy, cz,
-  width, height, depth,
-  color = "#08090b"
-) {
-  const x = width / 2;
-  const y = height / 2;
-  const z = depth / 2;
-
-  const vertices = [
-    [-x, -y, -z],
-    [ x, -y, -z],
-    [ x,  y, -z],
-    [-x,  y, -z],
-
-    [-x, -y,  z],
-    [ x, -y,  z],
-    [ x,  y,  z],
-    [-x,  y,  z]
-  ].map(point => [
-    point[0] + cx,
-    point[1] + cy,
-    point[2] + cz
-  ]);
-
-  const faces = [
-    [4, 5, 6, 7],
-    [1, 0, 3, 2],
-    [0, 4, 7, 3],
-    [5, 1, 2, 6],
-    [7, 6, 2, 3],
-    [0, 1, 5, 4]
-  ];
-
-  const shades = [
-    "#08090b",
-    "#050607",
-    "#111318",
-    "#050607",
-    "#25282d",
-    "#070809"
-  ];
-
-  return faces.map((face, index) => ({
-    v: face.map(i => vertices[i]),
-
-    color:
-      color === "#08090b"
-        ? shades[index]
-        : color
-  }));
-}
-
-function roundedBlock(
-  cx, cy,
-  width, height, depth
-) {
-  const radius = 0.065;
-  const ring = [];
-
-  const corners = [
-    [
-      width / 2 - radius,
-      height / 2 - radius,
-      0
-    ],
-
-    [
-      -width / 2 + radius,
-      height / 2 - radius,
-      90
-    ],
-
-    [
-      -width / 2 + radius,
-      -height / 2 + radius,
-      180
-    ],
-
-    [
-      width / 2 - radius,
-      -height / 2 + radius,
-      270
-    ]
-  ];
-
-  for (const [x, y, start] of corners) {
-    for (let i = 0; i <= 5; i++) {
-      const angle =
-        (start + i * 18) *
-        Math.PI / 180;
-
-      ring.push([
-        x + Math.cos(angle) * radius + cx,
-        y + Math.sin(angle) * radius + cy
-      ]);
-    }
-  }
-
-  const front = ring.map(([x, y]) => [
-    x,
-    y,
-    depth / 2
-  ]);
-
-  const back = ring.map(([x, y]) => [
-    x,
-    y,
-    -depth / 2
-  ]);
-
-  const faces = [
-    {
-      v: front,
-      color: "#030405"
-    },
-
-    {
-      v: [...back].reverse(),
-      color: "#08090b"
-    }
-  ];
-
-  for (let i = 0; i < ring.length; i++) {
-    const next = (i + 1) % ring.length;
-
-    faces.push({
-      v: [
-        front[i],
-        back[i],
-        back[next],
-        front[next]
-      ],
-
-      color: "#17191c"
-    });
-  }
-
-  return faces;
-}
-
-const logoMesh = [
-  ...roundedBlock(
-    -0.55, 0.62,
-    1, 1, 0.48
-  ),
-
-  ...roundedBlock(
-    0.55, 0.62,
-    1, 1, 0.48
-  ),
-
-  ...roundedBlock(
-    0.55, -0.48,
-    1, 1, 0.48
-  ),
-
-  ...cuboid(
-    0, -1.11, 0,
-    2.1, 0.035, 0.16,
-    CONFIG.yellow
-  )
-];
-
-const cubeMesh = cuboid(
-  0, 0, 0,
-  1, 1, 1
-);
-
-function rotate(
-  [x, y, z],
-  yaw,
-  pitch,
-  roll = 0
-) {
-  const cy = Math.cos(yaw);
-  const sy = Math.sin(yaw);
-
-  const cp = Math.cos(pitch);
-  const sp = Math.sin(pitch);
-
-  const rx = x * cy + z * sy;
-  const rz = -x * sy + z * cy;
-
-  const ry = y * cp - rz * sp;
-  const rzz = y * sp + rz * cp;
-
-  return [
-    rx * Math.cos(roll) -
-    ry * Math.sin(roll),
-
-    rx * Math.sin(roll) +
-    ry * Math.cos(roll),
-
-    rzz
-  ];
-}
-
-function polygon(points) {
+function rounded(x,y,w,h,r){
+  r=Math.max(0,Math.min(r,w/2,h/2));
   ctx.beginPath();
-
-  points.forEach((point, index) => {
-    if (index === 0) {
-      ctx.moveTo(point.x, point.y);
-    } else {
-      ctx.lineTo(point.x, point.y);
-    }
-  });
-
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);
+  ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);
+  ctx.arcTo(x,y,x+w,y,r);
   ctx.closePath();
 }
 
-function renderMesh(
-  mesh,
-  cx,
-  cy,
-  scale,
-  yaw,
-  pitch,
-  options = {}
-) {
-  const polygons = mesh.map((face, index) => {
-    const rotated = face.v.map(vertex => {
-      return rotate(
-        vertex,
-        yaw,
-        pitch,
-        options.roll || 0
-      );
-    });
+function jukebox(now,opacity){
+  const W=canvas.width,H=canvas.height;
+  const b={
+    x:target.x*W,
+    y:target.y*H,
+    w:target.w*W,
+    h:target.h*H
+  };
 
-    const points = rotated.map(([x, y, z]) => {
-      const perspective = 6 / (6 - z);
-
-      return {
-        x: cx + x * scale * perspective,
-        y: cy - y * scale * perspective
-      };
-    });
-
-    let moveX = 0;
-    let moveY = 0;
-
-    if (options.split) {
-      const directions = [
-        [-0.75, 0.6],
-        [0.5, -0.45],
-        [-1, 0],
-        [1, 0],
-        [0, -1],
-        [0.1, 0.8]
-      ];
-
-      const direction =
-        directions[index % 6];
-
-      moveX =
-        direction[0] *
-        options.split *
-        scale;
-
-      moveY =
-        direction[1] *
-        options.split *
-        scale;
-    }
-
-    return {
-      face,
-
-      points: points.map(point => ({
-        x: point.x + moveX,
-        y: point.y + moveY
-      })),
-
-      depth: rotated.reduce(
-        (sum, point) => sum + point[2],
-        0
-      ) / rotated.length
-    };
-  }).sort((a, b) => a.depth - b.depth);
-
-  for (const { face, points } of polygons) {
-    ctx.shadowBlur = 0;
-    ctx.fillStyle = face.color;
-
-    polygon(points);
-    ctx.fill();
-
-    if (options.glow > 0) {
-      ctx.strokeStyle =
-        `rgba(255,181,46,${options.glow})`;
-
-      ctx.lineWidth = 2;
-
-      ctx.shadowColor = CONFIG.yellow;
-      ctx.shadowBlur = 14 * options.glow;
-
-      ctx.stroke();
-      ctx.shadowBlur = 0;
-    }
-  }
-}
-
-function drawSequence(now, dt) {
-  const elapsed = now - startedAt;
-  const sequence = timing(elapsed);
-
-  const size = Math.min(
-    W * 0.65,
-    H * 0.34,
-    350
-  );
-
-  const cx = clamp(
-    (target.x + target.w / 2) * W,
-    size * 0.7,
-    W - size * 0.7
-  );
-
-  const ground = clamp(
-    (target.y + target.h) * H,
-    H * 0.55,
-    H * 0.77
-  );
-
-  const cy = ground - size * 0.52;
-
-  const riseOffset =
-    size *
-    1.5 *
-    (1 - ease(sequence.rise));
-
-  const quake = sequence.shaking
-    ? Math.sin(
-        (elapsed - sequence.shakeAt) /
-        CONFIG.shake *
-        Math.PI
-      )
-    : 0;
-
-  const sx =
-    Math.sin(elapsed * 0.095) *
-    5 *
-    quake;
-
-  const sy =
-    Math.cos(elapsed * 0.11) *
-    3 *
-    quake;
-
-  video.style.transform = sequence.shaking
-    ? `translate(${sx}px, ${sy}px) scale(1.035)`
-    : "";
-
-  if (sequence.shaking && !shakeSound) {
-    shakeSound = true;
-
-    tone(48, 80, 0.55, 0.1);
-  }
-
-  if (sequence.split > 0 && !splitSound) {
-    splitSound = true;
-
-    tone(155, 30, 0.7, 0.25);
-  }
+  const t=now/1000;
+  const l=b.x+b.w*.23;
+  const r=b.x+b.w*.91;
+  const top=b.y+b.h*.16;
+  const bottom=b.y+b.h*.96;
+  const radius=(r-l)/2;
+  const archTop=Math.min(top,bottom-radius-10);
+  const u=r-l;
+  const screenY=archTop+radius+b.h*.015;
 
   ctx.save();
-  ctx.translate(sx, sy);
+  ctx.globalAlpha=opacity;
+  ctx.strokeStyle="#ffcf67";
+  ctx.lineWidth=Math.max(2,b.w*.008);
+  ctx.lineCap="round";
+  ctx.shadowColor="#ffc24b";
+  ctx.shadowBlur=b.w*.045;
 
-  if (sequence.rise < 1) {
-    ctx.beginPath();
-    ctx.rect(0, 0, W, ground + 2);
-    ctx.clip();
-  }
+  ctx.beginPath();
+  ctx.moveTo(l,bottom);
+  ctx.lineTo(l,archTop+radius);
+  ctx.arc(
+    (l+r)/2,
+    archTop+radius,
+    radius,
+    Math.PI,
+    0
+  );
+  ctx.lineTo(r,bottom);
+  ctx.stroke();
+  ctx.shadowBlur=0;
 
-  const panelFade =
-    1 - clamp(
-      (
-        elapsed -
-        (sequence.splitAt + CONFIG.split)
-      ) / 800
+  const panelX=l+u*.13;
+  const panelW=u*.74;
+  const panelH=Math.max(b.h*.12,8);
+
+  ctx.fillStyle="rgba(9,10,11,.86)";
+  rounded(panelX,screenY,panelW,panelH,3);
+  ctx.fill();
+  ctx.strokeStyle="rgba(255,207,103,.3)";
+  ctx.lineWidth=1;
+  ctx.stroke();
+
+  const bars=17;
+  const space=panelW*.82/bars;
+  const base=screenY+panelH*.88;
+
+  ctx.fillStyle="#ffcf67";
+  ctx.shadowColor="#ffc24b";
+  ctx.shadowBlur=5;
+
+  for(let i=0;i<bars;i++){
+    const envelope=Math.sin((i+1)/(bars+1)*Math.PI);
+    const level=.15+.85*Math.abs(
+      Math.sin(t*3.2+i*.7)*Math.cos(t*1.5+i*.2)
     );
+    const height=Math.max(2,panelH*.75*level*envelope);
 
-  if (panelFade > 0) {
-    ctx.globalAlpha = panelFade;
-
-    const pulse =
-      0.72 +
-      0.28 * Math.sin(
-        elapsed *
-        Math.PI * 2 /
-        CONFIG.pulseMs
-      );
-
-    renderMesh(
-      cubeMesh,
-
-      cx,
-      cy + riseOffset,
-
-      size,
-
-      0.42,
-      0.18,
-
-      {
-        glow: sequence.glow * pulse,
-
-        roll:
-          Math.sin(elapsed * 0.08) *
-          0.07 *
-          quake,
-
-        split:
-          ease(sequence.split) * 1.3
-      }
+    ctx.fillRect(
+      panelX+panelW*.09+i*space,
+      base-height,
+      Math.max(1,space*.45),
+      height
     );
-
-    ctx.globalAlpha = 1;
   }
 
-  if (
-    sequence.split > 0 &&
-    sequence.split < 0.3
-  ) {
-    ctx.fillStyle =
-      `rgba(
-        255,218,120,
-        ${(1 - sequence.split / 0.3) * 0.22}
-      )`;
+  ctx.shadowBlur=0;
 
-    ctx.fillRect(0, 0, W, H);
-  }
-
-  ctx.restore();
-
-  $("message").classList.toggle(
-    "visible",
-    sequence.reveal
+  const speakerY=screenY+panelH+b.h*.045;
+  const speakerH=Math.max(
+    8,
+    Math.min(b.h*.18,bottom-speakerY-b.h*.035)
   );
 
-  if (sequence.logo > 0) {
-    if (!logoShown) {
-      logoShown = true;
+  for(let j=0;j<2;j++){
+    const x=l+u*.12+j*u*.41,w=u*.34;
 
-      motionBase = motionLatest
-        ? { ...motionLatest }
-        : null;
-    }
+    ctx.fillStyle="rgba(18,19,20,.9)";
+    rounded(x,speakerY,w,speakerH,4);
+    ctx.fill();
+    ctx.strokeStyle="#61543b";
+    ctx.stroke();
 
-    let yawTarget = 0.16;
-    let pitchTarget = 0.12;
+    ctx.fillStyle="rgba(185,158,104,.35)";
 
-    if (
-      motionReceived &&
-      motionBase &&
-      motionLatest
-    ) {
-      yawTarget =
-        0.16 -
-        (
-          motionLatest.alpha -
-          motionBase.alpha
-        ) * Math.PI / 180 +
-        (
-          motionLatest.gamma -
-          motionBase.gamma
-        ) * 0.012;
-
-      pitchTarget =
-        0.12 +
-        clamp(
-          (
-            motionLatest.beta -
-            motionBase.beta
-          ) * Math.PI / 180,
-
-          -1.1,
-          1.1
+    for(let row=1;row<7;row++){
+      for(let col=1;col<7;col++){
+        ctx.beginPath();
+        ctx.arc(
+          x+w*col/7,
+          speakerY+speakerH*row/7,
+          Math.max(.5,b.w*.002),
+          0,
+          Math.PI*2
         );
-    } else {
-
-      yawTarget =
-        0.16 +
-        (
-          elapsed -
-          sequence.logoAt
-        ) / 1000 * 0.35;
+        ctx.fill();
+      }
     }
-
-    const smoothing =
-      1 - Math.exp(-dt * 7);
-
-    viewYaw +=
-      (yawTarget - viewYaw) * smoothing;
-
-    viewPitch +=
-      (pitchTarget - viewPitch) * smoothing;
-
-    const show = ease(sequence.logo);
-
-    const logoScale =
-      Math.min(
-        W * 0.31,
-        H * 0.19,
-        150
-      ) *
-      (0.75 + 0.25 * show);
-
-    ctx.save();
-    ctx.globalAlpha = show;
-
-    renderMesh(
-      logoMesh,
-
-      W / 2,
-      H * 0.34 + (1 - show) * 40,
-
-      logoScale,
-
-      viewYaw,
-      viewPitch
-    );
-
-    ctx.restore();
   }
 
-  status(
-    sequence.logo > 0
-      ? motionReceived
-        ? "Tilt your phone to explore."
-        : "3D view — motion access is unavailable."
-      : sequence.reveal
-        ? "Choose what’s next."
-        : sequence.shaking
-          ? "Something’s breaking through…"
-          : elapsed >= sequence.glowAt
-            ? "Something is stirring…"
-            : sequence.rise < 1
-              ? "Watch the box rise."
-              : "Wait for it…"
+  ctx.strokeStyle="rgba(255,207,103,.4)";
+  ctx.lineWidth=Math.max(1,b.w*.003);
+
+  for(let j=0;j<3;j++){
+    ctx.beginPath();
+
+    for(let i=0;i<=50;i++){
+      const x=b.x-b.w*.08+b.w*1.18*i/50;
+      const y=
+        b.y+b.h+b.h*.045+j*b.h*.025+
+        Math.sin(i*.24-t*1.7+j*.8)*b.h*.018;
+
+      if(i)ctx.lineTo(x,y);
+      else ctx.moveTo(x,y);
+    }
+
+    ctx.stroke();
+  }
+
+  ctx.fillStyle="#ffcf67";
+  ctx.shadowColor="#ffc24b";
+  ctx.shadowBlur=9;
+  ctx.font=`${Math.max(16,b.w*.1)}px Arial`;
+
+  ctx.fillText(
+    "♪",
+    b.x+b.w*.07,
+    b.y+b.h*.48+Math.sin(t)*b.h*.025
+  );
+
+  ctx.fillText(
+    "♫",
+    b.x+b.w*.94,
+    b.y+b.h*.67+Math.sin(t+1)*b.h*.025
+  );
+
+  ctx.restore();
+}
+
+function gateMusic(enabled){
+  if(master&&audio){
+    master.gain.setTargetAtTime(
+      enabled ? .16 : 0,
+      audio.currentTime,
+      .08
+    );
+  }
+}
+
+function note(midi,start,length,gain,type="sine"){
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+
+  o.type=type;
+  o.frequency.value=440*Math.pow(2,(midi-69)/12);
+
+  g.gain.setValueAtTime(.001,start);
+  g.gain.exponentialRampToValueAtTime(gain,start+.015);
+  g.gain.exponentialRampToValueAtTime(.001,start+length);
+
+  o.connect(g);
+  g.connect(master);
+  o.start(start);
+  o.stop(start+length+.03);
+
+  o.onended=()=>{
+    o.disconnect();
+    g.disconnect();
+  };
+}
+
+function initAudio(){
+  try{
+    const Audio=window.AudioContext||window.webkitAudioContext;
+    if(!Audio)return;
+
+    if(!audio){
+      audio=new Audio();
+      master=audio.createGain();
+      master.gain.value=0;
+
+      audioOutput=audio.createMediaStreamDestination();
+      master.connect(audio.destination);
+      master.connect(audioOutput);
+    }
+
+    audio.resume().catch(()=>{});
+
+    if(!musicTimer){
+      nextNote=audio.currentTime+.1;
+      noteIndex=0;
+
+      musicTimer=setInterval(()=>{
+        if(audio.state!=="running")return;
+
+        if(nextNote<audio.currentTime){
+          nextNote=audio.currentTime+.05;
+        }
+
+        while(nextNote<audio.currentTime+.25){
+          const melody=[64,67,69,67,64,62,60,62];
+
+          note(
+            melody[noteIndex%8],
+            nextNote,
+            .22,
+            .35,
+            "triangle"
+          );
+
+          if(noteIndex%2===0){
+            note(
+              [48,48,53,55][Math.floor(noteIndex/4)%4],
+              nextNote,
+              .32,
+              .5
+            );
+          }
+
+          nextNote+=.3;
+          noteIndex++;
+        }
+      },100);
+    }
+  }catch{}
+}
+
+function canRecord(){
+  return typeof MediaRecorder!=="undefined"&&
+    typeof canvas.captureStream==="function";
+}
+
+function chooseMime(){
+  const types=[
+    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+    "video/mp4",
+    "video/webm;codecs=vp8,opus",
+    "video/webm"
+  ];
+
+  return typeof MediaRecorder.isTypeSupported==="function"
+    ?types.find(type=>MediaRecorder.isTypeSupported(type))||""
+    :"";
+}
+
+function setMode(next){
+  if(recording||stopping||busy)return;
+
+  mode=next;
+
+  $("photoMode").classList.toggle("selected",mode==="photo");
+  $("videoMode").classList.toggle("selected",mode==="video");
+  $("shutter").classList.toggle("video",mode==="video");
+
+  $("shutter").setAttribute(
+    "aria-label",
+    mode==="photo"?"Take photo":"Record video"
   );
 }
 
-function animate(now) {
-  requestAnimationFrame(animate);
+function recordingUI(on){
+  $("shutter").classList.toggle("recording",on);
 
-  const dt = previousFrame === null
-    ? 0
-    : Math.min(
-        (now - previousFrame) / 1000,
-        0.05
-      );
+  $("shutter").setAttribute(
+    "aria-label",
+    on?"Stop recording":"Record video"
+  );
 
-  previousFrame = now;
+  for(const id of [
+    "photoMode",
+    "switchCamera",
+    "close",
+    "gallery"
+  ]){
+    $(id).disabled=on;
+  }
 
-  ctx.clearRect(0, 0, W, H);
+  $("videoMode").disabled=on||!canRecord();
 
-  video.style.transform = "";
+  if(!on){
+    $("timer").textContent="";
+    $("gallery").disabled=!lastBlob;
+  }
+}
 
-  if (
-    !active ||
-    document.hidden ||
-    video.paused
-  ) {
+function disposeRecordStream(){
+  recordStream?.getVideoTracks().forEach(track=>track.stop());
+  recordStream=null;
+}
+
+function showPreview(){
+  if(!lastBlob)return;
+
+  reviewing=true;
+  gateMusic(false);
+
+  $("review").hidden=false;
+  $("hud").hidden=true;
+
+  const isVideo=lastBlob.type.startsWith("video/");
+
+  $("photoPreview").hidden=isVideo;
+  $("videoPreview").hidden=!isVideo;
+
+  if(isVideo){
+    $("videoPreview").src=lastURL;
+    $("videoPreview").play().catch(()=>{});
+  }else{
+    $("photoPreview").src=lastURL;
+  }
+}
+
+function remember(blob){
+  if(lastURL)URL.revokeObjectURL(lastURL);
+
+  lastBlob=blob;
+  lastURL=URL.createObjectURL(blob);
+
+  const extension=blob.type.startsWith("image/")
+    ?"jpg"
+    :blob.type.includes("mp4")?"mp4":"webm";
+
+  lastFile=new File(
+    [blob],
+    `TIP-Jukebox-${Date.now()}.${extension}`,
+    {type:blob.type}
+  );
+
+  $("gallery").disabled=false;
+
+  if(active)showPreview();
+}
+
+function retake(){
+  $("videoPreview").pause();
+  $("review").hidden=true;
+  $("hud").hidden=false;
+
+  reviewing=false;
+  resize();
+
+  video.play().catch(()=>{
+    tell("Tap the camera button to continue.");
+  });
+}
+
+function stopRecording(){
+  if(
+    !recorder||
+    recorder.state==="inactive"||
+    stopping
+  )return;
+
+  stopping=true;
+  $("shutter").disabled=true;
+
+  clearTimeout(limitTimer);
+  recorder.stop();
+}
+
+function startRecording(){
+  if(!canRecord()){
+    tell("Video recording is unavailable in this browser.");
     return;
   }
 
-  if (
-    !triggered &&
-    !failed &&
-    now - lastScan >= 180
-  ) {
-    lastScan = now;
+  try{
+    chunks=[];
 
-    try {
-      inspect(now);
-    } catch (error) {
-      failed = true;
+    const mimeType=chooseMime();
+    const canvasStream=canvas.captureStream(30);
+    const audioTracks=audioOutput?.stream.getAudioTracks()||[];
 
-      status(
-        "Detection stopped. Reload this page."
-      );
+    recordStream=new MediaStream([
+      ...canvasStream.getVideoTracks(),
+      ...audioTracks
+    ]);
 
-      console.error(error);
-    }
-  }
+    recorder=new MediaRecorder(recordStream,{
+      ...(mimeType?{mimeType}:{}),
+      videoBitsPerSecond:5000000
+    });
 
-  if (triggered) {
-    drawSequence(now, dt);
-  } else if (!candidate && !failed) {
-    status("Looking for the black box…");
-  }
+    recorder.ondataavailable=event=>{
+      if(event.data.size)chunks.push(event.data);
+    };
 
-}
+    recorder.onerror=()=>{
+      tell("Recording failed. Please try a shorter clip.");
+      stopRecording();
+    };
 
-$("start").onclick = async () => {
-  $("start").disabled = true;
-  $("error").textContent = "";
+    recorder.onstop=()=>{
+      const type=
+        recorder.mimeType||
+        chunks[0]?.type||
+        "video/webm";
 
-  const motionRequest = allowMotion();
+      const blob=new Blob(chunks,{type});
 
-  try {
-    const Audio =
-      window.AudioContext ||
-      window.webkitAudioContext;
+      recording=false;
+      stopping=false;
 
-    if (Audio) {
-      audio ??= new Audio();
+      clearTimeout(limitTimer);
+      recordingUI(false);
 
-      audio.resume().catch(() => {});
-    }
-  } catch {}
+      $("shutter").disabled=false;
 
-  try {
-    if (
-      !isSecureContext ||
-      !navigator.mediaDevices?.getUserMedia
-    ) {
-      throw new Error("HTTPS_REQUIRED");
-    }
+      disposeRecordStream();
 
-    const hasLiveCamera = stream
-      ?.getVideoTracks()
-      .some(track => {
-        return track.readyState === "live";
-      });
+      if(blob.size)remember(blob);
+      else tell("No video was captured. Please try again.");
+    };
 
-    if (!hasLiveCamera) {
-      stream =
-        await navigator.mediaDevices.getUserMedia({
-          audio: false,
+    recorder.start(250);
 
-          video: {
-            facingMode: {
-              ideal: "environment"
-            },
+    recording=true;
+    stopping=false;
+    recordStarted=performance.now();
 
-            width: {
-              ideal: 1280
-            },
+    recordingUI(true);
 
-            height: {
-              ideal: 720
-            }
-          }
-        });
+    limitTimer=setTimeout(stopRecording,15000);
+  }catch(error){
+    recording=false;
+    stopping=false;
 
-      video.srcObject = stream;
-    }
+    disposeRecordStream();
+    recordingUI(false);
 
-    video.muted = true;
+    $("shutter").disabled=false;
 
-    await video.play();
-
-    motionAllowed = await motionRequest;
-
-    active = true;
-
-    reset();
-    resize();
-
-    $("welcome").hidden = true;
-    $("hint").hidden = false;
-  } catch (error) {
-    $("start").disabled = false;
-    $("start").textContent = "Try again";
-
-    $("error").textContent =
-      error.message === "HTTPS_REQUIRED"
-        ? "Open your HTTPS GitHub Pages link."
-        : error.name === "NotAllowedError"
-          ? "Allow camera access, then try again."
-          : "Camera unavailable. Open this page directly in Safari or Chrome.";
+    tell(
+      "Could not start video recording. Photo capture is still available."
+    );
 
     console.error(error);
   }
+}
+
+$("shutter").onclick=async()=>{
+  if(!active||busy||stopping)return;
+
+  initAudio();
+
+  if(recording){
+    stopRecording();
+    return;
+  }
+
+  if(mode==="video"){
+    startRecording();
+    return;
+  }
+
+  busy=true;
+  $("shutter").disabled=true;
+
+  try{
+    const blob=await new Promise(resolve=>{
+      canvas.toBlob(resolve,"image/jpeg",.95);
+    });
+
+    if(!blob)throw new Error("Empty image");
+
+    $("flash").style.opacity=".7";
+
+    setTimeout(()=>{
+      $("flash").style.opacity="0";
+    },70);
+
+    remember(blob);
+  }catch(error){
+    tell("Could not capture photo. Please try again.");
+    console.error(error);
+  }
+
+  busy=false;
+  $("shutter").disabled=false;
 };
 
-addEventListener("resize", resize);
+function download(){
+  const link=document.createElement("a");
 
-addEventListener("orientationchange", () => {
-  motionBase = null;
-  previousAlpha = null;
-});
+  link.href=lastURL;
+  link.download=lastFile.name;
+  link.rel="noopener";
 
-document.addEventListener(
-  "visibilitychange",
-  () => {
-    previousFrame = null;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
 
-    if (!document.hidden) {
-      reset();
+  tell("Check your phone’s Files or Downloads.");
+}
+
+async function saveOrShare(){
+  if(!lastFile)return;
+
+  if(
+    navigator.share&&
+    navigator.canShare?.({files:[lastFile]})
+  ){
+    try{
+      await navigator.share({
+        files:[lastFile],
+        title:"My Black Box Jukebox moment"
+      });
+    }catch(error){
+      if(error.name!=="AbortError"){
+        tell("Sharing unavailable. Downloading the file instead.");
+        download();
+      }
     }
+  }else{
+    download();
   }
-);
+}
 
-addEventListener("pagehide", () => {
-  stream?.getTracks().forEach(track => {
-    track.stop();
+$("save").onclick=saveOrShare;
+$("share").onclick=saveOrShare;
+
+$("back").onclick=retake;
+$("retake").onclick=retake;
+$("gallery").onclick=showPreview;
+
+$("photoMode").onclick=()=>setMode("photo");
+$("videoMode").onclick=()=>setMode("video");
+
+$("sound").onclick=()=>{
+  soundOn=!soundOn;
+  initAudio();
+
+  $("sound").textContent=soundOn?"♫":"♪";
+  $("sound").setAttribute("aria-pressed",String(soundOn));
+
+  $("sound").setAttribute(
+    "aria-label",
+    soundOn?"Mute music":"Enable music"
+  );
+
+  if(!soundOn)gateMusic(false);
+};
+
+function resetTracking(){
+  target=null;
+  candidate=null;
+  hits=0;
+  lastSeen=0;
+  lastCandidate=0;
+  lastScan=0;
+  detectorFailed=false;
+}
+
+async function openCamera(){
+  stream?.getTracks().forEach(track=>track.stop());
+
+  stream=null;
+  active=false;
+
+  resetTracking();
+
+  stream=await navigator.mediaDevices.getUserMedia({
+    audio:false,
+
+    video:{
+      facingMode:{
+        ideal:front?"user":"environment"
+      },
+
+      width:{ideal:1280},
+      height:{ideal:720}
+    }
   });
 
-  stream = null;
-  active = false;
+  video.srcObject=stream;
+  video.muted=true;
 
-  reset();
+  await video.play();
 
-  $("welcome").hidden = false;
-  $("hint").hidden = true;
-  $("start").disabled = false;
+  resize();
+  active=true;
+
+  $("welcome").hidden=true;
+  $("hud").hidden=false;
+  $("videoMode").disabled=!canRecord();
+}
+
+$("start").onclick=async()=>{
+  $("start").disabled=true;
+  $("error").textContent="";
+
+  initAudio();
+
+  try{
+    if(
+      !isSecureContext||
+      !navigator.mediaDevices?.getUserMedia
+    ){
+      throw new Error("HTTPS_REQUIRED");
+    }
+
+    await openCamera();
+  }catch(error){
+    gateMusic(false);
+
+    $("error").textContent=
+      error.message==="HTTPS_REQUIRED"
+        ?"Open the HTTPS GitHub Pages link."
+        :error.name==="NotAllowedError"
+          ?"Allow camera access, then try again."
+          :"Camera unavailable. Open this page directly in Safari or Chrome.";
+
+    console.error(error);
+  }
+
+  $("start").disabled=false;
+};
+
+$("switchCamera").onclick=async()=>{
+  if(recording||stopping||busy)return;
+
+  $("switchCamera").disabled=true;
+  front=!front;
+
+  try{
+    await openCamera();
+  }catch(error){
+    active=false;
+
+    $("welcome").hidden=false;
+    $("hud").hidden=true;
+
+    $("error").textContent=
+      "Could not switch cameras. Tap Start camera to retry.";
+
+    console.error(error);
+  }
+
+  $("switchCamera").disabled=false;
+};
+
+function closeCamera(){
+  if(recording||stopping)return;
+
+  stream?.getTracks().forEach(track=>track.stop());
+
+  stream=null;
+  active=false;
+  reviewing=false;
+
+  $("videoPreview").pause();
+  $("review").hidden=true;
+  $("hud").hidden=true;
+  $("welcome").hidden=false;
+
+  gateMusic(false);
+
+  clearInterval(musicTimer);
+  musicTimer=null;
+
+  resetTracking();
+}
+
+$("close").onclick=closeCamera;
+
+function render(now){
+  requestAnimationFrame(render);
+
+  if(
+    !active||
+    reviewing||
+    document.hidden||
+    video.readyState<2||
+    video.paused
+  )return;
+
+  const W=canvas.width,H=canvas.height;
+  const scale=Math.max(
+    W/video.videoWidth,
+    H/video.videoHeight
+  );
+
+  const sw=W/scale,sh=H/scale;
+
+  ctx.save();
+
+  if(front){
+    ctx.translate(W,0);
+    ctx.scale(-1,1);
+  }
+
+  ctx.drawImage(
+    video,
+
+    (video.videoWidth-sw)/2,
+    (video.videoHeight-sh)/2,
+
+    sw,
+    sh,
+
+    0,
+    0,
+
+    W,
+    H
+  );
+
+  ctx.restore();
+
+  if(!detectorFailed&&now-lastScan>220){
+    lastScan=now;
+
+    try{
+      inspect(now);
+    }catch(error){
+      detectorFailed=true;
+      console.error(error);
+
+      tell(
+        "Box detection stopped. Close and reopen the camera."
+      );
+    }
+  }
+
+  if(target&&now-lastSeen<1800){
+    jukebox(
+      now,
+      clamp((1800-(now-lastSeen))/450)
+    );
+
+    status("Your campus. Your rhythm.");
+    gateMusic(soundOn);
+  }else{
+    if(target&&now-lastSeen>3500)target=null;
+
+    status(
+      detectorFailed
+        ?"Box detection unavailable."
+        :"Point at the black box."
+    );
+
+    gateMusic(false);
+  }
+
+  if(recording){
+    const seconds=Math.floor(
+      (now-recordStarted)/1000
+    );
+
+    $("timer").textContent=
+      `● 00:${String(seconds).padStart(2,"0")} / 00:15`;
+  }
+}
+
+addEventListener("resize",resize);
+
+document.addEventListener("visibilitychange",()=>{
+  if(document.hidden){
+    gateMusic(false);
+
+    if(recording)stopRecording();
+  }else if(active&&!reviewing){
+    video.play().catch(()=>{});
+  }
+});
+
+addEventListener("pagehide",()=>{
+  if(recording)stopRecording();
+
+  stream?.getTracks().forEach(track=>track.stop());
+
+  stream=null;
+  active=false;
+  reviewing=false;
+
+  $("videoPreview").pause();
+  $("review").hidden=true;
+
+  clearInterval(musicTimer);
+  musicTimer=null;
+
+  gateMusic(false);
+
+  $("welcome").hidden=false;
+  $("hud").hidden=true;
 });
 
 resize();
-requestAnimationFrame(animate);
+requestAnimationFrame(render);
 </script>
 
 </body>
