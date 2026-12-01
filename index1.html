@@ -1,50 +1,58 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
+<meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Black Box Jukebox</title>
 
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:white;font-family:Arial,sans-serif}
-button{font:600 15px Arial;color:white;cursor:pointer;border:0}
-button:disabled{opacity:.4;cursor:default}
+button{border:0;color:white;font:600 14px Arial;cursor:pointer}
+button:disabled{opacity:.4}
 [hidden]{display:none!important}
-#camera{position:fixed;width:1px;height:1px;opacity:0;pointer-events:none}
-#view{position:fixed;inset:0;width:100%;height:100%;background:#111}
-#welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#111;padding:26px;text-align:center}
-h1{font-size:38px;line-height:1.1;margin-bottom:14px}
-p{line-height:1.5;color:#ccc}
-.yellow{background:#ffcf67;color:#171717;border-radius:28px;padding:15px 26px}
-#error{max-width:340px;color:#ffd2a8;font-size:14px}
+#camera{position:fixed;opacity:0;width:1px;height:1px;pointer-events:none}
+#view{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}
+#welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#111;text-align:center;padding:26px}
+h1{font-size:38px;line-height:1.1}
+p{color:#ccc;line-height:1.5}
+.yellow{background:#ffcf67;color:#111;padding:15px 26px;border-radius:28px}
+#error{color:#ffd2a8;max-width:340px}
 #hud{position:fixed;inset:0;z-index:3;pointer-events:none}
-.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:18px;right:18px;display:flex;align-items:center;justify-content:space-between;gap:10px}
-.round{width:44px;height:44px;border-radius:50%;background:#1119;pointer-events:auto;font-size:22px}
-.pill{background:#1119;border-radius:24px;padding:11px 18px;font-size:14px}
-#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 57px);width:100%;text-align:center;font-size:13px;text-shadow:0 1px 5px black}
-#bottom{position:absolute;bottom:0;left:0;right:0;padding:16px 20px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111c);pointer-events:auto}
-.modes{display:flex;justify-content:center;gap:28px;margin:10px 0 18px}
-.modes button{background:none;padding:8px 0;font-size:14px}
+.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.round{width:42px;height:42px;border-radius:50%;background:#111a;pointer-events:auto;font-size:21px}
+.tools{display:flex;gap:8px}
+.pill{padding:11px 14px;border-radius:24px;background:#111a;font-size:13px}
+.top #delay{font-size:12px}
+#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 54px);width:100%;text-align:center;font-size:13px;text-shadow:0 2px 6px black}
+#activate{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);border:1px solid #ffcf67;background:#111c;color:#ffcf67;border-radius:25px;padding:14px 22px;pointer-events:auto;white-space:nowrap}
+#bottom{position:absolute;bottom:0;left:0;right:0;padding:12px 18px max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111d);pointer-events:auto}
+#vibes{display:flex;max-width:380px;margin:0 auto 8px;border:1px solid #ffcf6777;border-radius:20px;overflow:hidden;background:#111b}
+#vibes button{flex:1;background:transparent;padding:12px 8px}
+#vibes button.selected{color:#ffcf67;background:#ffcf6717;box-shadow:inset 0 0 0 1px #ffcf67;border-radius:18px}
+#vibes small{display:block;font-weight:400;font-size:10px;margin-top:5px}
+.modes{display:flex;justify-content:center;gap:26px;margin:8px 0 14px}
+.modes button{background:none;padding:7px 0}
 .modes .selected{color:#ffcf67;border-bottom:2px solid #ffcf67}
-.capture-row{display:flex;justify-content:space-between;align-items:center;max-width:380px;margin:auto}
-.side{width:48px;height:48px;border-radius:14px;background:#ffffff22;font-size:24px}
-#shutter{width:78px;height:78px;background:transparent;border:3px solid white;border-radius:50%;padding:5px}
+.capture-row{display:flex;align-items:center;justify-content:space-between;max-width:380px;margin:auto}
+.side{width:46px;height:46px;border-radius:14px;background:#ffffff22;font-size:24px}
+#shutter{width:76px;height:76px;padding:5px;border:3px solid white;border-radius:50%;background:transparent}
 #shutter span{display:block;width:100%;height:100%;background:white;border-radius:50%;transition:.15s}
 #shutter.video span{background:#ff4b47}
 #shutter.recording span{border-radius:8px;transform:scale(.55)}
-#timer{text-align:center;font-size:13px;margin-bottom:10px;color:#ffcf67;min-height:16px}
+#timer{height:18px;text-align:center;color:#ffcf67;font-size:12px}
+#count{position:fixed;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}
+#count span{display:grid;place-items:center;width:115px;height:115px;border-radius:50%;border:3px solid #ffcf67;background:#1118;color:white;font-size:70px;box-shadow:0 0 25px #ffcf6766}
 #review{position:fixed;inset:0;z-index:6;background:#111}
 #photoPreview,#videoPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
 #review .top{z-index:2}
-#reviewBottom{position:absolute;bottom:0;left:0;right:0;padding:28px 20px max(26px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111f);text-align:center}
-.actions{display:flex;gap:12px;justify-content:center}
+#reviewBottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:26px 18px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111f)}
+.actions{display:flex;justify-content:center;gap:12px}
 .actions button{min-width:125px}
-#share{border:1px solid white;background:#ffffff15;border-radius:28px;padding:15px 26px}
-#retake{background:none;margin-top:18px;padding:8px;text-decoration:underline}
-#toast{position:fixed;left:20px;right:20px;top:45%;z-index:20;text-align:center;pointer-events:none}
-#toast span{display:inline-block;max-width:360px;background:#111e;border:1px solid #ffffff33;padding:14px 18px;border-radius:16px;font-size:14px;line-height:1.4}
-#flash{position:fixed;inset:0;z-index:5;background:white;opacity:0;pointer-events:none;transition:opacity .2s}
+#share{background:#ffffff15;border:1px solid white;border-radius:28px;padding:15px 26px}
+#retake{background:none;text-decoration:underline;margin-top:16px;padding:8px}
+#toast{position:fixed;left:20px;right:20px;top:40%;z-index:20;text-align:center;pointer-events:none}
+#toast span{display:inline-block;background:#111e;padding:14px 18px;border:1px solid #ffffff33;border-radius:16px;max-width:350px;font-size:14px;line-height:1.4}
 </style>
 </head>
 
@@ -55,8 +63,8 @@ p{line-height:1.5;color:#ccc}
 
 <div id="welcome">
   <div>
-    <h1>Find your<br>campus rhythm.</h1>
-    <p>Point your camera at the black box.</p>
+    <h1>Your campus.<br>Your soundtrack.</h1>
+    <p>Scan the black box. Tap to bring it to life.</p>
     <button id="start" class="yellow">Start camera</button>
     <p id="error" role="alert"></p>
   </div>
@@ -65,13 +73,35 @@ p{line-height:1.5;color:#ccc}
 <div id="hud" hidden>
   <div class="top">
     <button id="close" class="round" aria-label="Close camera">×</button>
-    <span class="pill">Jukebox Mode</span>
-    <button id="sound" class="round" aria-label="Mute music" aria-pressed="true">♫</button>
+    <span id="title" class="pill">Jukebox Mode</span>
+
+    <div class="tools">
+      <button id="delay" class="round" aria-label="Countdown off">0s</button>
+      <button id="sound" class="round" aria-label="Mute music" aria-pressed="true">♫</button>
+    </div>
   </div>
 
-  <div id="status" role="status">Looking for the black box…</div>
+  <div id="status" role="status">Point at the black box.</div>
+  <button id="activate" hidden>Tap to activate</button>
 
   <div id="bottom">
+    <div id="vibes" hidden>
+      <button data-vibe="classic" class="selected">
+        ♫ CLASSIC
+        <small>Retro glow</small>
+      </button>
+
+      <button data-vibe="party">
+        ★ PARTY
+        <small>Light show</small>
+      </button>
+
+      <button data-vibe="chill">
+        ☾ CHILL
+        <small>Soft vibes</small>
+      </button>
+    </div>
+
     <div class="modes">
       <button id="photoMode" class="selected">PHOTO</button>
       <button id="videoMode">VIDEO</button>
@@ -87,6 +117,8 @@ p{line-height:1.5;color:#ccc}
   </div>
 </div>
 
+<div id="count" hidden><span>3</span></div>
+
 <div id="review" hidden>
   <img id="photoPreview" alt="Captured photo" hidden>
   <video id="videoPreview" playsinline controls hidden></video>
@@ -94,7 +126,7 @@ p{line-height:1.5;color:#ccc}
   <div class="top">
     <button id="back" class="round" aria-label="Back to camera">‹</button>
     <span class="pill">Preview</span>
-    <span style="width:44px"></span>
+    <span style="width:42px"></span>
   </div>
 
   <div id="reviewBottom">
@@ -107,7 +139,6 @@ p{line-height:1.5;color:#ccc}
   </div>
 </div>
 
-<div id="flash"></div>
 <div id="toast" hidden><span></span></div>
 
 <script>
@@ -118,11 +149,38 @@ const video=$("camera"),canvas=$("view");
 const ctx=canvas.getContext("2d",{alpha:false});
 const scan=document.createElement("canvas");
 const scanCtx=scan.getContext("2d",{willReadFrequently:true});
+const vibeButtons=[...document.querySelectorAll("[data-vibe]")];
+
+const THEMES={
+  classic:{
+    color:"#ffcf67",
+    speed:1,
+    notes:6,
+    beat:.3,
+    melody:[64,67,69,67,64,62,60,62]
+  },
+  party:{
+    color:"#ff63de",
+    speed:1.8,
+    notes:10,
+    beat:.22,
+    melody:[64,67,71,76,71,67,69,74]
+  },
+  chill:{
+    color:"#80dfed",
+    speed:.55,
+    notes:4,
+    beat:.48,
+    melody:[60,64,67,71,67,64,62,59]
+  }
+};
 
 let stream=null,active=false,reviewing=false;
 let front=false,mode="photo",busy=false;
 let target=null,candidate=null,hits=0;
-let lastSeen=0,lastCandidate=0,lastScan=0,detectorFailed=false;
+let lastSeen=0,lastCandidate=0,lastScan=0,failed=false;
+let activated=false,vibe="classic",activatedAt=0,ripples=[];
+let countdown=0,countdownEnd=0;
 let recorder=null,recording=false,stopping=false;
 let recordStream=null,chunks=[],recordStarted=0,limitTimer=null;
 let lastBlob=null,lastFile=null,lastURL=null,toastTimer=null;
@@ -130,6 +188,7 @@ let audio=null,master=null,audioOutput=null,musicTimer=null;
 let nextNote=0,noteIndex=0,soundOn=true;
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
+const live=now=>!!target&&now-lastSeen<2000;
 
 function tell(text){
   $("toast").firstElementChild.textContent=text;
@@ -145,11 +204,13 @@ function status(text){
 function resize(){
   if(recording||stopping)return;
   const ratio=innerHeight/innerWidth;
+
   canvas.width=Math.round(Math.min(
     innerWidth*Math.min(devicePixelRatio||1,2),
     1080,
     1920/ratio
   ));
+
   canvas.height=Math.round(canvas.width*ratio);
   scan.width=160;
   scan.height=Math.max(64,Math.round(160*ratio));
@@ -157,15 +218,18 @@ function resize(){
 
 function overlap(a,b){
   if(!a||!b)return 0;
+
   const n=
     Math.max(0,Math.min(a.x+a.w,b.x+b.w)-Math.max(a.x,b.x))*
     Math.max(0,Math.min(a.y+a.h,b.y+b.h)-Math.max(a.y,b.y));
+
   return n/(a.w*a.h+b.w*b.h-n||1);
 }
 
 function detect(image){
   const {width:w,height:h,data}=image;
   const N=w*h,gray=new Uint8Array(N),queue=new Int32Array(N);
+  let best=null,scoreBest=0;
 
   for(let i=0;i<N;i++){
     gray[i]=Math.round(
@@ -174,8 +238,6 @@ function detect(image){
       .0722*data[i*4+2]
     );
   }
-
-  let best=null,bestScore=0;
 
   for(const threshold of [45,75,105]){
     const seen=new Uint8Array(N);
@@ -191,6 +253,7 @@ function detect(image){
 
       while(head<tail){
         const p=queue[head++],x=p%w,y=Math.floor(p/w);
+
         n++;
         sum+=gray[p];
         x0=Math.min(x0,x);
@@ -242,8 +305,8 @@ function detect(image){
 
       const score=n*fill*(.7+Math.min(contrast,80)/80);
 
-      if(score>bestScore){
-        bestScore=score;
+      if(score>scoreBest){
+        scoreBest=score;
         best={x:x0/w,y:y0/h,w:bw/w,h:bh/h};
       }
     }
@@ -271,6 +334,7 @@ function inspect(now){
     for(const k of ["x","y","w","h"]){
       target[k]+=(found[k]-target[k])*.25;
     }
+
     lastSeen=now;
     return;
   }
@@ -298,8 +362,27 @@ function rounded(x,y,w,h,r){
   ctx.closePath();
 }
 
-function jukebox(now,opacity){
+function ellipse(x,y,rx,ry,color,alpha,width=1){
+  ctx.save();
+  ctx.globalAlpha*=alpha;
+  ctx.strokeStyle=color;
+  ctx.lineWidth=width;
+  ctx.beginPath();
+
+  ctx.ellipse(
+    x,y,
+    Math.max(1,rx),
+    Math.max(1,ry),
+    0,0,Math.PI*2
+  );
+
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawJukebox(now){
   const W=canvas.width,H=canvas.height;
+
   const b={
     x:target.x*W,
     y:target.y*H,
@@ -307,87 +390,127 @@ function jukebox(now,opacity){
     h:target.h*H
   };
 
-  const t=now/1000;
+  const theme=activated?THEMES[vibe]:THEMES.classic;
+  const t=activated?(now-activatedAt)/1000*theme.speed:0;
+  const fade=clamp((2000-(now-lastSeen))/500);
+  const power=activated?.8+.2*Math.sin(t*2):.65;
+
   const l=b.x+b.w*.23;
   const r=b.x+b.w*.91;
-  const top=b.y+b.h*.16;
   const bottom=b.y+b.h*.96;
-  const radius=(r-l)/2;
-  const archTop=Math.min(top,bottom-radius-10);
-  const u=r-l;
-  const screenY=archTop+radius+b.h*.015;
+  const u=r-l,radius=u/2;
+  const top=Math.min(b.y+b.h*.16,bottom-radius-8);
+  const screenY=top+radius+b.h*.015;
 
   ctx.save();
-  ctx.globalAlpha=opacity;
-  ctx.strokeStyle="#ffcf67";
+  ctx.globalAlpha=fade;
+
+  if(activated&&vibe==="party"){
+    ctx.strokeStyle=theme.color;
+    ctx.lineWidth=Math.max(1,b.w*.004);
+    ctx.shadowColor=theme.color;
+    ctx.shadowBlur=10;
+
+    rounded(b.x,b.y,b.w,b.h,4);
+    ctx.stroke();
+    ctx.shadowBlur=0;
+
+    ctx.save();
+    ctx.globalAlpha*=.22;
+    ctx.strokeStyle="#ffcf67";
+
+    for(let i=0;i<4;i++){
+      const x=b.x+b.w*(.15+i*.23);
+
+      ctx.beginPath();
+      ctx.moveTo(x,b.y+b.h*.1);
+
+      ctx.lineTo(
+        x+Math.sin(t+i)*b.w*.25,
+        b.y-b.h*(.15+.1*Math.sin(t+i))
+      );
+
+      ctx.stroke();
+    }
+
+    ctx.restore();
+  }
+
+  let archColor="#ffcf67";
+
+  if(activated&&vibe==="party"){
+    const gradient=ctx.createLinearGradient(l,top,r,bottom);
+    gradient.addColorStop(0,"#ffcf67");
+    gradient.addColorStop(.45,"#80dfed");
+    gradient.addColorStop(.75,"#ff63de");
+    gradient.addColorStop(1,"#ffcf67");
+    archColor=gradient;
+  }
+
+  if(activated&&vibe==="chill")archColor="#80dfed";
+
+  ctx.strokeStyle=archColor;
   ctx.lineWidth=Math.max(2,b.w*.008);
   ctx.lineCap="round";
-  ctx.shadowColor="#ffc24b";
-  ctx.shadowBlur=b.w*.045;
+  ctx.shadowColor=activated?theme.color:"#ffcf67";
+  ctx.shadowBlur=b.w*.055*power;
 
   ctx.beginPath();
   ctx.moveTo(l,bottom);
-  ctx.lineTo(l,archTop+radius);
-  ctx.arc(
-    (l+r)/2,
-    archTop+radius,
-    radius,
-    Math.PI,
-    0
-  );
+  ctx.lineTo(l,top+radius);
+  ctx.arc((l+r)/2,top+radius,radius,Math.PI,0);
   ctx.lineTo(r,bottom);
   ctx.stroke();
   ctx.shadowBlur=0;
 
-  const panelX=l+u*.13;
-  const panelW=u*.74;
-  const panelH=Math.max(b.h*.12,8);
+  const px=l+u*.13,pw=u*.74,ph=Math.max(b.h*.12,8);
 
-  ctx.fillStyle="rgba(9,10,11,.86)";
-  rounded(panelX,screenY,panelW,panelH,3);
+  ctx.fillStyle="rgba(8,9,10,.88)";
+  rounded(px,screenY,pw,ph,3);
   ctx.fill();
-  ctx.strokeStyle="rgba(255,207,103,.3)";
+
+  ctx.strokeStyle=activated?theme.color:"#8c7138";
   ctx.lineWidth=1;
   ctx.stroke();
 
-  const bars=17;
-  const space=panelW*.82/bars;
-  const base=screenY+panelH*.88;
+  const space=pw*.82/17;
+  const base=screenY+ph*.88;
 
-  ctx.fillStyle="#ffcf67";
-  ctx.shadowColor="#ffc24b";
-  ctx.shadowBlur=5;
+  ctx.fillStyle=activated?theme.color:"#ffcf67";
+  ctx.shadowColor=ctx.fillStyle;
+  ctx.shadowBlur=activated?6:2;
 
-  for(let i=0;i<bars;i++){
-    const envelope=Math.sin((i+1)/(bars+1)*Math.PI);
-    const level=.15+.85*Math.abs(
-      Math.sin(t*3.2+i*.7)*Math.cos(t*1.5+i*.2)
-    );
-    const height=Math.max(2,panelH*.75*level*envelope);
+  for(let i=0;i<17;i++){
+    const envelope=Math.sin((i+1)/18*Math.PI);
+
+    const level=activated
+      ?.18+.82*Math.abs(
+        Math.sin(t*3.2+i*.7)*Math.cos(t*1.5+i*.2)
+      )
+      :.22;
+
+    const h=Math.max(2,ph*.75*envelope*level);
 
     ctx.fillRect(
-      panelX+panelW*.09+i*space,
-      base-height,
+      px+pw*.09+i*space,
+      base-h,
       Math.max(1,space*.45),
-      height
+      h
     );
   }
 
   ctx.shadowBlur=0;
 
-  const speakerY=screenY+panelH+b.h*.045;
-  const speakerH=Math.max(
-    8,
-    Math.min(b.h*.18,bottom-speakerY-b.h*.035)
-  );
+  const sy=screenY+ph+b.h*.045;
+  const sh=Math.max(8,Math.min(b.h*.18,bottom-sy-b.h*.035));
 
   for(let j=0;j<2;j++){
     const x=l+u*.12+j*u*.41,w=u*.34;
 
-    ctx.fillStyle="rgba(18,19,20,.9)";
-    rounded(x,speakerY,w,speakerH,4);
+    ctx.fillStyle="rgba(18,19,20,.92)";
+    rounded(x,sy,w,sh,4);
     ctx.fill();
-    ctx.strokeStyle="#61543b";
+    ctx.strokeStyle="#75603e";
     ctx.stroke();
 
     ctx.fillStyle="rgba(185,158,104,.35)";
@@ -395,61 +518,170 @@ function jukebox(now,opacity){
     for(let row=1;row<7;row++){
       for(let col=1;col<7;col++){
         ctx.beginPath();
+
         ctx.arc(
           x+w*col/7,
-          speakerY+speakerH*row/7,
+          sy+sh*row/7,
           Math.max(.5,b.w*.002),
           0,
           Math.PI*2
         );
+
         ctx.fill();
       }
     }
   }
 
-  ctx.strokeStyle="rgba(255,207,103,.4)";
-  ctx.lineWidth=Math.max(1,b.w*.003);
+  if(activated){
+    for(let j=0;j<3;j++){
+      ctx.strokeStyle=theme.color;
+      ctx.globalAlpha=fade*.35;
+      ctx.lineWidth=Math.max(1,b.w*.003);
+      ctx.beginPath();
 
-  for(let j=0;j<3;j++){
-    ctx.beginPath();
+      for(let i=0;i<=50;i++){
+        const x=b.x-b.w*.12+b.w*1.24*i/50;
 
-    for(let i=0;i<=50;i++){
-      const x=b.x-b.w*.08+b.w*1.18*i/50;
-      const y=
-        b.y+b.h+b.h*.045+j*b.h*.025+
-        Math.sin(i*.24-t*1.7+j*.8)*b.h*.018;
+        const y=
+          b.y+b.h+b.h*.04+j*b.h*.025+
+          Math.sin(i*.24-t*1.7+j*.8)*b.h*.02;
 
-      if(i)ctx.lineTo(x,y);
-      else ctx.moveTo(x,y);
+        if(i)ctx.lineTo(x,y);
+        else ctx.moveTo(x,y);
+      }
+
+      ctx.stroke();
     }
 
-    ctx.stroke();
+    ctx.globalAlpha=fade;
+
+    for(let i=0;i<theme.notes;i++){
+      const phase=(t*.16+i/theme.notes)%1;
+      const side=i%2?-1:1;
+
+      const x=
+        b.x+b.w*.55+
+        side*b.w*(.53+.08*Math.sin(t+i));
+
+      const y=b.y+b.h*(.95-phase*.95);
+
+      ctx.globalAlpha=fade*Math.sin(phase*Math.PI)*.9;
+
+      ctx.fillStyle=vibe==="party"&&i%2
+        ?"#ffcf67":theme.color;
+
+      ctx.shadowColor=ctx.fillStyle;
+      ctx.shadowBlur=8;
+      ctx.font=`${Math.max(16,b.w*(.07+.015*(i%3)))}px Arial`;
+
+      ctx.fillText(i%2?"♪":"♫",x,y);
+    }
+
+    ctx.shadowBlur=0;
+    ctx.globalAlpha=fade;
+
+    if(vibe==="party"){
+      for(let i=0;i<2;i++){
+        ellipse(
+          b.x+b.w/2,
+          b.y+b.h*1.06,
+          b.w*(.55+i*.13+.025*Math.sin(t)),
+          b.h*(.06+i*.025),
+          theme.color,
+          .5,
+          2
+        );
+      }
+    }
+
+    const age=(now-activatedAt)/1000;
+
+    if(age<.7){
+      ellipse(
+        b.x+b.w/2,
+        b.y+b.h*.6,
+        b.w*(.1+age),
+        b.h*(.1+age*.6),
+        "#ffcf67",
+        1-age/.7,
+        2
+      );
+    }
+
+    ripples=ripples.filter(p=>now-p.time<1400);
+
+    for(const p of ripples){
+      const k=(now-p.time)/1400;
+
+      ellipse(
+        p.x*W,p.y*H,
+        b.w*k,
+        b.h*.16*k,
+        theme.color,
+        (1-k)*.65,
+        2
+      );
+    }
   }
-
-  ctx.fillStyle="#ffcf67";
-  ctx.shadowColor="#ffc24b";
-  ctx.shadowBlur=9;
-  ctx.font=`${Math.max(16,b.w*.1)}px Arial`;
-
-  ctx.fillText(
-    "♪",
-    b.x+b.w*.07,
-    b.y+b.h*.48+Math.sin(t)*b.h*.025
-  );
-
-  ctx.fillText(
-    "♫",
-    b.x+b.w*.94,
-    b.y+b.h*.67+Math.sin(t+1)*b.h*.025
-  );
 
   ctx.restore();
 }
 
-function gateMusic(enabled){
+function activate(){
+  if(!active||reviewing||!live(performance.now()))return;
+
+  activated=true;
+  activatedAt=performance.now();
+
+  initAudio();
+
+  $("activate").hidden=true;
+  $("vibes").hidden=false;
+
+  setVibe(vibe);
+}
+
+function setVibe(next){
+  if(!activated||!THEMES[next])return;
+
+  vibe=next;
+  noteIndex=0;
+
+  for(const button of vibeButtons){
+    button.classList.toggle(
+      "selected",
+      button.dataset.vibe===next
+    );
+  }
+
+  $("title").textContent="Now playing: "+next.toUpperCase();
+}
+
+$("activate").onclick=activate;
+
+canvas.addEventListener("pointerup",event=>{
+  if(!activated){
+    activate();
+    return;
+  }
+
+  if(live(performance.now())){
+    ripples.push({
+      x:event.clientX/innerWidth,
+      y:event.clientY/innerHeight,
+      time:performance.now()
+    });
+  }
+});
+
+for(const button of vibeButtons){
+  button.onclick=()=>setVibe(button.dataset.vibe);
+}
+
+function gateMusic(on){
   if(master&&audio){
     master.gain.setTargetAtTime(
-      enabled ? .16 : 0,
+      on ? .14 : 0,
       audio.currentTime,
       .08
     );
@@ -489,6 +721,7 @@ function initAudio(){
       master.gain.value=0;
 
       audioOutput=audio.createMediaStreamDestination();
+
       master.connect(audio.destination);
       master.connect(audioOutput);
     }
@@ -506,27 +739,27 @@ function initAudio(){
           nextNote=audio.currentTime+.05;
         }
 
-        while(nextNote<audio.currentTime+.25){
-          const melody=[64,67,69,67,64,62,60,62];
+        while(nextNote<audio.currentTime+.2){
+          const theme=THEMES[vibe];
 
           note(
-            melody[noteIndex%8],
+            theme.melody[noteIndex%8],
             nextNote,
-            .22,
+            theme.beat*.8,
             .35,
-            "triangle"
+            vibe==="chill"?"sine":"triangle"
           );
 
           if(noteIndex%2===0){
             note(
               [48,48,53,55][Math.floor(noteIndex/4)%4],
               nextNote,
-              .32,
-              .5
+              theme.beat,
+              .45
             );
           }
 
-          nextNote+=.3;
+          nextNote+=theme.beat;
           noteIndex++;
         }
       },100);
@@ -539,62 +772,70 @@ function canRecord(){
     typeof canvas.captureStream==="function";
 }
 
-function chooseMime(){
-  const types=[
-    "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
-    "video/mp4",
-    "video/webm;codecs=vp8,opus",
-    "video/webm"
-  ];
-
+function mime(){
   return typeof MediaRecorder.isTypeSupported==="function"
-    ?types.find(type=>MediaRecorder.isTypeSupported(type))||""
+    ?[
+      "video/mp4;codecs=avc1.42E01E,mp4a.40.2",
+      "video/mp4",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ].find(type=>MediaRecorder.isTypeSupported(type))||""
     :"";
 }
 
+function controls(){
+  const locked=recording||stopping||busy||countdownEnd>0;
+
+  for(const id of [
+    "photoMode","switchCamera","close","delay","gallery"
+  ]){
+    $(id).disabled=locked;
+  }
+
+  $("gallery").disabled=locked||!lastBlob;
+  $("videoMode").disabled=locked||!canRecord();
+  $("shutter").disabled=busy||stopping;
+
+  $("shutter").classList.toggle("video",mode==="video");
+  $("shutter").classList.toggle("recording",recording);
+
+  $("shutter").setAttribute(
+    "aria-label",
+    recording?"Stop recording":
+    countdownEnd?"Cancel countdown":
+    mode==="video"?"Record video":"Take photo"
+  );
+}
+
 function setMode(next){
-  if(recording||stopping||busy)return;
+  if(recording||stopping||busy||countdownEnd)return;
 
   mode=next;
 
   $("photoMode").classList.toggle("selected",mode==="photo");
   $("videoMode").classList.toggle("selected",mode==="video");
-  $("shutter").classList.toggle("video",mode==="video");
 
-  $("shutter").setAttribute(
-    "aria-label",
-    mode==="photo"?"Take photo":"Record video"
-  );
+  controls();
 }
 
-function recordingUI(on){
-  $("shutter").classList.toggle("recording",on);
+$("photoMode").onclick=()=>setMode("photo");
+$("videoMode").onclick=()=>setMode("video");
 
-  $("shutter").setAttribute(
+$("delay").onclick=()=>{
+  countdown=({0:3,3:5,5:0})[countdown];
+
+  $("delay").textContent=countdown+"s";
+
+  $("delay").setAttribute(
     "aria-label",
-    on?"Stop recording":"Record video"
+    countdown?"Countdown "+countdown+" seconds":"Countdown off"
   );
+};
 
-  for(const id of [
-    "photoMode",
-    "switchCamera",
-    "close",
-    "gallery"
-  ]){
-    $(id).disabled=on;
-  }
-
-  $("videoMode").disabled=on||!canRecord();
-
-  if(!on){
-    $("timer").textContent="";
-    $("gallery").disabled=!lastBlob;
-  }
-}
-
-function disposeRecordStream(){
-  recordStream?.getVideoTracks().forEach(track=>track.stop());
-  recordStream=null;
+function cancelCountdown(){
+  countdownEnd=0;
+  $("count").hidden=true;
+  controls();
 }
 
 function showPreview(){
@@ -625,32 +866,39 @@ function remember(blob){
   lastBlob=blob;
   lastURL=URL.createObjectURL(blob);
 
-  const extension=blob.type.startsWith("image/")
-    ?"jpg"
-    :blob.type.includes("mp4")?"mp4":"webm";
+  const ext=blob.type.startsWith("image/")
+    ?"jpg":blob.type.includes("mp4")?"mp4":"webm";
 
   lastFile=new File(
     [blob],
-    `TIP-Jukebox-${Date.now()}.${extension}`,
+    `TIP-Jukebox-${Date.now()}.${ext}`,
     {type:blob.type}
   );
 
-  $("gallery").disabled=false;
+  controls();
 
   if(active)showPreview();
 }
 
 function retake(){
+  reviewing=false;
+
   $("videoPreview").pause();
   $("review").hidden=true;
   $("hud").hidden=false;
 
-  reviewing=false;
   resize();
 
   video.play().catch(()=>{
-    tell("Tap the camera button to continue.");
+    tell("Close and reopen the camera to continue.");
   });
+}
+
+function cleanupRecording(){
+  recordStream?.getVideoTracks().forEach(track=>track.stop());
+  recordStream=null;
+
+  clearTimeout(limitTimer);
 }
 
 function stopRecording(){
@@ -661,8 +909,8 @@ function stopRecording(){
   )return;
 
   stopping=true;
-  $("shutter").disabled=true;
 
+  controls();
   clearTimeout(limitTimer);
   recorder.stop();
 }
@@ -676,17 +924,16 @@ function startRecording(){
   try{
     chunks=[];
 
-    const mimeType=chooseMime();
-    const canvasStream=canvas.captureStream(30);
-    const audioTracks=audioOutput?.stream.getAudioTracks()||[];
+    const type=mime();
+    const cs=canvas.captureStream(30);
 
     recordStream=new MediaStream([
-      ...canvasStream.getVideoTracks(),
-      ...audioTracks
+      ...cs.getVideoTracks(),
+      ...(audioOutput?.stream.getAudioTracks()||[])
     ]);
 
     recorder=new MediaRecorder(recordStream,{
-      ...(mimeType?{mimeType}:{}),
+      ...(type?{mimeType:type}:{}),
       videoBitsPerSecond:5000000
     });
 
@@ -695,27 +942,31 @@ function startRecording(){
     };
 
     recorder.onerror=()=>{
-      tell("Recording failed. Please try a shorter clip.");
-      stopRecording();
+      tell("Recording failed. Please try again.");
+
+      if(recorder.state!=="inactive"){
+        stopRecording();
+      }else{
+        recording=false;
+        stopping=false;
+        cleanupRecording();
+        controls();
+      }
     };
 
     recorder.onstop=()=>{
-      const type=
-        recorder.mimeType||
-        chunks[0]?.type||
-        "video/webm";
-
-      const blob=new Blob(chunks,{type});
+      const blob=new Blob(chunks,{
+        type:recorder.mimeType||chunks[0]?.type||"video/webm"
+      });
 
       recording=false;
       stopping=false;
 
-      clearTimeout(limitTimer);
-      recordingUI(false);
+      cleanupRecording();
 
-      $("shutter").disabled=false;
+      $("timer").textContent="";
 
-      disposeRecordStream();
+      controls();
 
       if(blob.size)remember(blob);
       else tell("No video was captured. Please try again.");
@@ -724,31 +975,52 @@ function startRecording(){
     recorder.start(250);
 
     recording=true;
-    stopping=false;
     recordStarted=performance.now();
 
-    recordingUI(true);
-
     limitTimer=setTimeout(stopRecording,15000);
+
+    controls();
   }catch(error){
     recording=false;
     stopping=false;
 
-    disposeRecordStream();
-    recordingUI(false);
+    cleanupRecording();
+    controls();
 
-    $("shutter").disabled=false;
-
-    tell(
-      "Could not start video recording. Photo capture is still available."
-    );
-
+    tell("Could not record video. Photo capture is still available.");
     console.error(error);
   }
 }
 
-$("shutter").onclick=async()=>{
-  if(!active||busy||stopping)return;
+async function performCapture(){
+  if(!active||reviewing||busy||recording||stopping)return;
+
+  busy=true;
+  controls();
+
+  try{
+    if(mode==="video"){
+      startRecording();
+    }else{
+      const blob=await new Promise(resolve=>{
+        canvas.toBlob(resolve,"image/jpeg",.95);
+      });
+
+      if(!blob)throw new Error("Empty image");
+
+      remember(blob);
+    }
+  }catch(error){
+    tell("Capture failed. Please try again.");
+    console.error(error);
+  }
+
+  busy=false;
+  controls();
+}
+
+$("shutter").onclick=()=>{
+  if(!active||reviewing||busy||stopping)return;
 
   initAudio();
 
@@ -757,95 +1029,79 @@ $("shutter").onclick=async()=>{
     return;
   }
 
-  if(mode==="video"){
-    startRecording();
+  if(countdownEnd){
+    cancelCountdown();
     return;
   }
 
-  busy=true;
-  $("shutter").disabled=true;
+  if(countdown){
+    countdownEnd=performance.now()+countdown*1000;
 
-  try{
-    const blob=await new Promise(resolve=>{
-      canvas.toBlob(resolve,"image/jpeg",.95);
-    });
+    $("count").firstElementChild.textContent=countdown;
+    $("count").hidden=false;
 
-    if(!blob)throw new Error("Empty image");
-
-    $("flash").style.opacity=".7";
-
-    setTimeout(()=>{
-      $("flash").style.opacity="0";
-    },70);
-
-    remember(blob);
-  }catch(error){
-    tell("Could not capture photo. Please try again.");
-    console.error(error);
+    controls();
+  }else{
+    performCapture();
   }
-
-  busy=false;
-  $("shutter").disabled=false;
 };
 
 function download(){
-  const link=document.createElement("a");
+  const a=document.createElement("a");
 
-  link.href=lastURL;
-  link.download=lastFile.name;
-  link.rel="noopener";
+  a.href=lastURL;
+  a.download=lastFile.name;
+  a.rel="noopener";
 
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
+  document.body.appendChild(a);
+  a.click();
+  a.remove();
 
-  tell("Check your phone’s Files or Downloads.");
+  tell(
+    "Check Files or Downloads. Use your phone’s save option to add it to Photos."
+  );
 }
 
 async function saveOrShare(){
   if(!lastFile)return;
 
-  if(
-    navigator.share&&
-    navigator.canShare?.({files:[lastFile]})
-  ){
-    try{
+  try{
+    if(
+      navigator.share&&
+      navigator.canShare?.({files:[lastFile]})
+    ){
       await navigator.share({
         files:[lastFile],
         title:"My Black Box Jukebox moment"
       });
-    }catch(error){
-      if(error.name!=="AbortError"){
-        tell("Sharing unavailable. Downloading the file instead.");
-        download();
-      }
+
+      return;
     }
-  }else{
-    download();
+  }catch(error){
+    if(error.name==="AbortError")return;
   }
+
+  download();
 }
 
 $("save").onclick=saveOrShare;
 $("share").onclick=saveOrShare;
-
 $("back").onclick=retake;
 $("retake").onclick=retake;
 $("gallery").onclick=showPreview;
 
-$("photoMode").onclick=()=>setMode("photo");
-$("videoMode").onclick=()=>setMode("video");
-
 $("sound").onclick=()=>{
   soundOn=!soundOn;
+
   initAudio();
 
-  $("sound").textContent=soundOn?"♫":"♪";
   $("sound").setAttribute("aria-pressed",String(soundOn));
-
   $("sound").setAttribute(
     "aria-label",
     soundOn?"Mute music":"Enable music"
   );
+
+  $("sound").textContent=soundOn?"♫":"♪";
 
   if(!soundOn)gateMusic(false);
 };
@@ -857,10 +1113,27 @@ function resetTracking(){
   lastSeen=0;
   lastCandidate=0;
   lastScan=0;
-  detectorFailed=false;
+  failed=false;
+
+  activated=false;
+  vibe="classic";
+  ripples=[];
+
+  $("activate").hidden=true;
+  $("vibes").hidden=true;
+  $("title").textContent="Jukebox Mode";
+
+  for(const button of vibeButtons){
+    button.classList.toggle(
+      "selected",
+      button.dataset.vibe==="classic"
+    );
+  }
 }
 
 async function openCamera(){
+  gateMusic(false);
+
   stream?.getTracks().forEach(track=>track.stop());
 
   stream=null;
@@ -872,10 +1145,7 @@ async function openCamera(){
     audio:false,
 
     video:{
-      facingMode:{
-        ideal:front?"user":"environment"
-      },
-
+      facingMode:{ideal:front?"user":"environment"},
       width:{ideal:1280},
       height:{ideal:720}
     }
@@ -887,11 +1157,13 @@ async function openCamera(){
   await video.play();
 
   resize();
+
   active=true;
 
   $("welcome").hidden=true;
   $("hud").hidden=false;
-  $("videoMode").disabled=!canRecord();
+
+  controls();
 }
 
 $("start").onclick=async()=>{
@@ -914,10 +1186,10 @@ $("start").onclick=async()=>{
 
     $("error").textContent=
       error.message==="HTTPS_REQUIRED"
-        ?"Open the HTTPS GitHub Pages link."
+        ?"Open your HTTPS GitHub Pages link."
         :error.name==="NotAllowedError"
           ?"Allow camera access, then try again."
-          :"Camera unavailable. Open this page directly in Safari or Chrome.";
+          :"Camera unavailable. Open directly in Safari or Chrome.";
 
     console.error(error);
   }
@@ -926,7 +1198,7 @@ $("start").onclick=async()=>{
 };
 
 $("switchCamera").onclick=async()=>{
-  if(recording||stopping||busy)return;
+  if(recording||stopping||busy||countdownEnd)return;
 
   $("switchCamera").disabled=true;
   front=!front;
@@ -934,8 +1206,6 @@ $("switchCamera").onclick=async()=>{
   try{
     await openCamera();
   }catch(error){
-    active=false;
-
     $("welcome").hidden=false;
     $("hud").hidden=true;
 
@@ -949,7 +1219,9 @@ $("switchCamera").onclick=async()=>{
 };
 
 function closeCamera(){
-  if(recording||stopping)return;
+  if(recording||stopping||busy)return;
+
+  cancelCountdown();
 
   stream?.getTracks().forEach(track=>track.stop());
 
@@ -957,15 +1229,15 @@ function closeCamera(){
   active=false;
   reviewing=false;
 
-  $("videoPreview").pause();
-  $("review").hidden=true;
-  $("hud").hidden=true;
-  $("welcome").hidden=false;
-
   gateMusic(false);
 
   clearInterval(musicTimer);
   musicTimer=null;
+
+  $("videoPreview").pause();
+  $("review").hidden=true;
+  $("welcome").hidden=false;
+  $("hud").hidden=true;
 
   resetTracking();
 }
@@ -979,16 +1251,13 @@ function render(now){
     !active||
     reviewing||
     document.hidden||
+    video.paused||
     video.readyState<2||
-    video.paused
+    !video.videoWidth
   )return;
 
   const W=canvas.width,H=canvas.height;
-  const scale=Math.max(
-    W/video.videoWidth,
-    H/video.videoHeight
-  );
-
+  const scale=Math.max(W/video.videoWidth,H/video.videoHeight);
   const sw=W/scale,sh=H/scale;
 
   ctx.save();
@@ -1000,50 +1269,46 @@ function render(now){
 
   ctx.drawImage(
     video,
-
     (video.videoWidth-sw)/2,
     (video.videoHeight-sh)/2,
-
-    sw,
-    sh,
-
-    0,
-    0,
-
-    W,
-    H
+    sw,sh,
+    0,0,W,H
   );
 
   ctx.restore();
 
-  if(!detectorFailed&&now-lastScan>220){
+  if(!failed&&now-lastScan>=220){
     lastScan=now;
 
     try{
       inspect(now);
     }catch(error){
-      detectorFailed=true;
+      failed=true;
       console.error(error);
-
-      tell(
-        "Box detection stopped. Close and reopen the camera."
-      );
+      tell("Detection stopped. Close and reopen the camera.");
     }
   }
 
-  if(target&&now-lastSeen<1800){
-    jukebox(
-      now,
-      clamp((1800-(now-lastSeen))/450)
+  const found=live(now);
+
+  $("activate").hidden=
+    !found||activated||recording||!!countdownEnd;
+
+  if(found){
+    drawJukebox(now);
+
+    status(
+      activated
+        ?"Your campus. Your soundtrack."
+        :"Tap the jukebox to activate."
     );
 
-    status("Your campus. Your rhythm.");
-    gateMusic(soundOn);
+    gateMusic(activated&&soundOn);
   }else{
     if(target&&now-lastSeen>3500)target=null;
 
     status(
-      detectorFailed
+      failed
         ?"Box detection unavailable."
         :"Point at the black box."
     );
@@ -1052,12 +1317,22 @@ function render(now){
   }
 
   if(recording){
-    const seconds=Math.floor(
-      (now-recordStarted)/1000
-    );
-
     $("timer").textContent=
-      `● 00:${String(seconds).padStart(2,"0")} / 00:15`;
+      `● 00:${String(
+        Math.floor((now-recordStarted)/1000)
+      ).padStart(2,"0")} / 00:15`;
+  }
+
+  if(countdownEnd){
+    const left=Math.ceil((countdownEnd-now)/1000);
+
+    if(left>0){
+      $("count").firstElementChild.textContent=left;
+    }else{
+      countdownEnd=0;
+      $("count").hidden=true;
+      performCapture();
+    }
   }
 }
 
@@ -1066,6 +1341,7 @@ addEventListener("resize",resize);
 document.addEventListener("visibilitychange",()=>{
   if(document.hidden){
     gateMusic(false);
+    cancelCountdown();
 
     if(recording)stopRecording();
   }else if(active&&!reviewing){
@@ -1074,6 +1350,8 @@ document.addEventListener("visibilitychange",()=>{
 });
 
 addEventListener("pagehide",()=>{
+  cancelCountdown();
+
   if(recording)stopRecording();
 
   stream?.getTracks().forEach(track=>track.stop());
@@ -1082,16 +1360,15 @@ addEventListener("pagehide",()=>{
   active=false;
   reviewing=false;
 
-  $("videoPreview").pause();
-  $("review").hidden=true;
+  gateMusic(false);
 
   clearInterval(musicTimer);
   musicTimer=null;
 
-  gateMusic(false);
-
-  $("welcome").hidden=false;
+  $("videoPreview").pause();
+  $("review").hidden=true;
   $("hud").hidden=true;
+  $("welcome").hidden=false;
 });
 
 resize();
