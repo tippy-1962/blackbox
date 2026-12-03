@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Black Box Jukebox</title>
+<title>Black Box Spaceport</title>
 
 <style>
 *{box-sizing:border-box}
@@ -22,15 +22,12 @@ p{color:#ccc;line-height:1.5}
 .top{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .round{width:42px;height:42px;border-radius:50%;background:#111a;pointer-events:auto;font-size:21px}
 .tools{display:flex;gap:8px}
-.pill{padding:11px 14px;border-radius:24px;background:#111a;font-size:13px}
+.pill{padding:11px 13px;border-radius:24px;background:#111a;font-size:13px}
 .top #delay{font-size:12px}
-#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 54px);width:100%;text-align:center;font-size:13px;text-shadow:0 2px 6px black}
-#activate{position:absolute;left:50%;top:53%;transform:translate(-50%,-50%);border:1px solid #ffcf67;background:#111c;color:#ffcf67;border-radius:25px;padding:14px 22px;pointer-events:auto;white-space:nowrap}
+#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 54px);left:15px;right:15px;text-align:center;font-size:13px;text-shadow:0 2px 6px black}
+#launch{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);border:1px solid #ffcf67;background:#111d;color:#ffcf67;border-radius:26px;padding:15px 22px;pointer-events:auto;white-space:nowrap}
 #bottom{position:absolute;bottom:0;left:0;right:0;padding:12px 18px max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111d);pointer-events:auto}
-#vibes{display:flex;max-width:380px;margin:0 auto 8px;border:1px solid #ffcf6777;border-radius:20px;overflow:hidden;background:#111b}
-#vibes button{flex:1;background:transparent;padding:12px 8px}
-#vibes button.selected{color:#ffcf67;background:#ffcf6717;box-shadow:inset 0 0 0 1px #ffcf67;border-radius:18px}
-#vibes small{display:block;font-weight:400;font-size:10px;margin-top:5px}
+#caption{text-align:center;margin:0 0 14px;font-size:14px;text-shadow:0 2px 8px black;min-height:18px}
 .modes{display:flex;justify-content:center;gap:26px;margin:8px 0 14px}
 .modes button{background:none;padding:7px 0}
 .modes .selected{color:#ffcf67;border-bottom:2px solid #ffcf67}
@@ -63,8 +60,8 @@ p{color:#ccc;line-height:1.5}
 
 <div id="welcome">
   <div>
-    <h1>Your campus.<br>Your soundtrack.</h1>
-    <p>Scan the black box. Tap to bring it to life.</p>
+    <h1>Definitely not<br>a storage box.</h1>
+    <p>Find the black box.<br>Then tilt your phone up.</p>
     <button id="start" class="yellow">Start camera</button>
     <p id="error" role="alert"></p>
   </div>
@@ -73,34 +70,19 @@ p{color:#ccc;line-height:1.5}
 <div id="hud" hidden>
   <div class="top">
     <button id="close" class="round" aria-label="Close camera">×</button>
-    <span id="title" class="pill">Jukebox Mode</span>
+    <span class="pill">Black Box Spaceport</span>
 
     <div class="tools">
       <button id="delay" class="round" aria-label="Countdown off">0s</button>
-      <button id="sound" class="round" aria-label="Mute music" aria-pressed="true">♫</button>
+      <button id="sound" class="round" aria-label="Mute space sounds" aria-pressed="true">♫</button>
     </div>
   </div>
 
   <div id="status" role="status">Point at the black box.</div>
-  <button id="activate" hidden>Tap to activate</button>
+  <button id="launch" hidden>Tilt your phone up</button>
 
   <div id="bottom">
-    <div id="vibes" hidden>
-      <button data-vibe="classic" class="selected">
-        ♫ CLASSIC
-        <small>Retro glow</small>
-      </button>
-
-      <button data-vibe="party">
-        ★ PARTY
-        <small>Light show</small>
-      </button>
-
-      <button data-vibe="chill">
-        ☾ CHILL
-        <small>Soft vibes</small>
-      </button>
-    </div>
+    <div id="caption"></div>
 
     <div class="modes">
       <button id="photoMode" class="selected">PHOTO</button>
@@ -149,37 +131,13 @@ const video=$("camera"),canvas=$("view");
 const ctx=canvas.getContext("2d",{alpha:false});
 const scan=document.createElement("canvas");
 const scanCtx=scan.getContext("2d",{willReadFrequently:true});
-const vibeButtons=[...document.querySelectorAll("[data-vibe]")];
-
-const THEMES={
-  classic:{
-    color:"#ffcf67",
-    speed:1,
-    notes:6,
-    beat:.3,
-    melody:[64,67,69,67,64,62,60,62]
-  },
-  party:{
-    color:"#ff63de",
-    speed:1.8,
-    notes:10,
-    beat:.22,
-    melody:[64,67,71,76,71,67,69,74]
-  },
-  chill:{
-    color:"#80dfed",
-    speed:.55,
-    notes:4,
-    beat:.48,
-    melody:[60,64,67,71,67,64,62,59]
-  }
-};
 
 let stream=null,active=false,reviewing=false;
 let front=false,mode="photo",busy=false;
 let target=null,candidate=null,hits=0;
 let lastSeen=0,lastCandidate=0,lastScan=0,failed=false;
-let activated=false,vibe="classic",activatedAt=0,ripples=[];
+let scene="scan",anchor=null,startedAt=0;
+let baseElevation=null,elevation=null,tiltHold=0,sensorAllowed=false;
 let countdown=0,countdownEnd=0;
 let recorder=null,recording=false,stopping=false;
 let recordStream=null,chunks=[],recordStarted=0,limitTimer=null;
@@ -188,7 +146,7 @@ let audio=null,master=null,audioOutput=null,musicTimer=null;
 let nextNote=0,noteIndex=0,soundOn=true;
 
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
-const live=now=>!!target&&now-lastSeen<2000;
+const ease=v=>1-Math.pow(1-clamp(v),3);
 
 function tell(text){
   $("toast").firstElementChild.textContent=text;
@@ -203,6 +161,7 @@ function status(text){
 
 function resize(){
   if(recording||stopping)return;
+
   const ratio=innerHeight/innerWidth;
 
   canvas.width=Math.round(Math.min(
@@ -261,14 +220,12 @@ function detect(image){
         y0=Math.min(y0,y);
         y1=Math.max(y1,y);
 
-        const neighbors=[
+        for(const q of [
           x>0?p-1:-1,
           x<w-1?p+1:-1,
           y>0?p-w:-1,
           y<h-1?p+w:-1
-        ];
-
-        for(const q of neighbors){
+        ]){
           if(q>=0&&!seen[q]&&gray[q]<=threshold){
             seen[q]=1;
             queue[tail++]=q;
@@ -330,15 +287,6 @@ function inspect(now){
     return;
   }
 
-  if(target&&overlap(target,found)>.15){
-    for(const k of ["x","y","w","h"]){
-      target[k]+=(found[k]-target[k])*.25;
-    }
-
-    lastSeen=now;
-    return;
-  }
-
   hits=overlap(candidate,found)>.25&&now-lastCandidate<650
     ?hits+1:1;
 
@@ -347,12 +295,94 @@ function inspect(now){
 
   if(hits>=3){
     target={...found};
+    anchor={...found};
     lastSeen=now;
+    scene="armed";
+    baseElevation=elevation;
+
+    status("Tilt your phone up. Something is on the roof…");
   }
 }
 
+async function requestTilt(){
+  try{
+    if(!window.DeviceOrientationEvent)return false;
+
+    if(typeof DeviceOrientationEvent.requestPermission==="function"){
+      return await DeviceOrientationEvent.requestPermission()==="granted";
+    }
+
+    return true;
+  }catch{
+    return false;
+  }
+}
+
+function cameraElevation(beta,gamma,isFront=false){
+  return Math.asin(clamp(
+    (isFront?1:-1)*
+    Math.cos(beta*Math.PI/180)*
+    Math.cos(gamma*Math.PI/180),
+    -1,
+    1
+  ));
+}
+
+function onTilt(event){
+  if(
+    !sensorAllowed||
+    event.beta===null||
+    event.gamma===null
+  )return;
+
+  const reading=cameraElevation(event.beta,event.gamma,front);
+
+  elevation=elevation===null
+    ?reading
+    :elevation+(reading-elevation)*.35;
+
+  if(scene==="armed"){
+    if(baseElevation===null)baseElevation=elevation;
+
+    if(elevation-baseElevation>.16){
+      if(!tiltHold)tiltHold=performance.now();
+
+      if(performance.now()-tiltHold>180)launch();
+    }else{
+      tiltHold=0;
+    }
+  }
+}
+
+addEventListener("deviceorientation",onTilt);
+
+function launch(){
+  if(
+    !active||
+    reviewing||
+    !anchor||
+    scene==="launch"
+  )return;
+
+  scene="launch";
+  startedAt=performance.now();
+
+  $("launch").hidden=true;
+
+  initAudio();
+
+  if(soundOn)boing();
+}
+
+$("launch").onclick=launch;
+
+canvas.addEventListener("pointerup",()=>{
+  if(scene==="armed")launch();
+});
+
 function rounded(x,y,w,h,r){
   r=Math.max(0,Math.min(r,w/2,h/2));
+
   ctx.beginPath();
   ctx.moveTo(x+r,y);
   ctx.arcTo(x+w,y,x+w,y+h,r);
@@ -362,11 +392,7 @@ function rounded(x,y,w,h,r){
   ctx.closePath();
 }
 
-function ellipse(x,y,rx,ry,color,alpha,width=1){
-  ctx.save();
-  ctx.globalAlpha*=alpha;
-  ctx.strokeStyle=color;
-  ctx.lineWidth=width;
+function oval(x,y,rx,ry,fill,stroke){
   ctx.beginPath();
 
   ctx.ellipse(
@@ -376,333 +402,382 @@ function ellipse(x,y,rx,ry,color,alpha,width=1){
     0,0,Math.PI*2
   );
 
+  if(fill){
+    ctx.fillStyle=fill;
+    ctx.fill();
+  }
+
+  if(stroke){
+    ctx.strokeStyle=stroke;
+    ctx.stroke();
+  }
+}
+
+function alien(x,y,s,t,sign=false){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(Math.sin(t*1.5)*.08);
+
+  ctx.lineWidth=Math.max(1,s*.035);
+  ctx.lineCap="round";
+  ctx.strokeStyle="#9ed77a";
+
+  ctx.beginPath();
+  ctx.moveTo(-s*.15,s*.35);
+  ctx.lineTo(-s*.4,s*(.05+.1*Math.sin(t*5)));
+  ctx.moveTo(s*.15,s*.35);
+  ctx.lineTo(s*.38,s*.17);
   ctx.stroke();
+
+  oval(0,s*.35,s*.21,s*.27,"#76af62");
+  oval(0,0,s*.33,s*.29,"#a6d987");
+
+  ctx.save();
+  ctx.rotate(-.15);
+  oval(-s*.14,0,s*.09,s*.12,"#11191a");
+  ctx.restore();
+
+  ctx.save();
+  ctx.rotate(.15);
+  oval(s*.14,0,s*.09,s*.12,"#11191a");
+  ctx.restore();
+
+  ctx.strokeStyle="#365838";
+  ctx.beginPath();
+  ctx.moveTo(-s*.06,s*.15);
+  ctx.lineTo(s*.08,s*.12);
+  ctx.stroke();
+
+  ctx.fillStyle="#182025";
+  ctx.beginPath();
+  ctx.moveTo(-s*.35,-s*.25);
+  ctx.lineTo(0,-s*.35);
+  ctx.lineTo(s*.35,-s*.25);
+  ctx.lineTo(0,-s*.15);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.strokeStyle="#ffcf67";
+  ctx.beginPath();
+  ctx.moveTo(s*.24,-s*.24);
+  ctx.lineTo(s*.28,-s*.03);
+  ctx.stroke();
+
+  if(sign){
+    ctx.fillStyle="#fff2c6";
+
+    rounded(
+      -s*.56,s*.4,
+      s*1.12,s*.36,
+      s*.025
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle="#1d2428";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.font=`bold ${Math.max(9,s*.12)}px Arial`;
+    ctx.fillText("QC OR MANILA?",0,s*.58);
+  }
+
   ctx.restore();
 }
 
-function drawJukebox(now){
-  const W=canvas.width,H=canvas.height;
+function saucer(x,y,s,t,angle=0,learner=false){
+  ctx.save();
+  ctx.translate(x,y);
+  ctx.rotate(angle);
 
-  const b={
-    x:target.x*W,
-    y:target.y*H,
-    w:target.w*W,
-    h:target.h*H
-  };
+  oval(0,s*.12,s*.48,s*.11,"rgba(0,0,0,.2)");
 
-  const theme=activated?THEMES[vibe]:THEMES.classic;
-  const t=activated?(now-activatedAt)/1000*theme.speed:0;
-  const fade=clamp((2000-(now-lastSeen))/500);
-  const power=activated?.8+.2*Math.sin(t*2):.65;
+  const dome=ctx.createLinearGradient(
+    0,-s*.37,
+    0,0
+  );
 
-  const l=b.x+b.w*.23;
-  const r=b.x+b.w*.91;
-  const bottom=b.y+b.h*.96;
-  const u=r-l,radius=u/2;
-  const top=Math.min(b.y+b.h*.16,bottom-radius-8);
-  const screenY=top+radius+b.h*.015;
+  dome.addColorStop(0,"rgba(194,248,231,.85)");
+  dome.addColorStop(1,"rgba(49,120,126,.75)");
 
   ctx.save();
-  ctx.globalAlpha=fade;
+  ctx.beginPath();
 
-  if(activated&&vibe==="party"){
-    ctx.strokeStyle=theme.color;
-    ctx.lineWidth=Math.max(1,b.w*.004);
-    ctx.shadowColor=theme.color;
-    ctx.shadowBlur=10;
+  ctx.ellipse(
+    0,-s*.06,
+    s*.25,s*.28,
+    0,Math.PI,Math.PI*2
+  );
 
-    rounded(b.x,b.y,b.w,b.h,4);
-    ctx.stroke();
-    ctx.shadowBlur=0;
+  ctx.lineTo(s*.25,-s*.06);
+  ctx.closePath();
+  ctx.fillStyle=dome;
+  ctx.fill();
 
+  ctx.strokeStyle="#b2e8d5";
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+  ctx.restore();
+
+  alien(0,-s*.13,s*.22,t);
+
+  const metal=ctx.createLinearGradient(
+    0,-s*.05,
+    0,s*.16
+  );
+
+  metal.addColorStop(0,"#e8e9df");
+  metal.addColorStop(.4,"#707f88");
+  metal.addColorStop(1,"#263540");
+
+  oval(
+    0,s*.025,
+    s*.5,s*.14,
+    metal,
+    "#c1cec9"
+  );
+
+  ctx.shadowColor="#ffcf67";
+  ctx.shadowBlur=s*.06;
+
+  for(let i=0;i<7;i++){
+    oval(
+      (-3+i)*s*.115,
+      s*.075+Math.abs(i-3)*-.006*s,
+      s*.025,s*.014,
+      Math.sin(t*4+i)>.1?"#ffcf67":"#6d754a"
+    );
+  }
+
+  ctx.shadowBlur=0;
+
+  if(learner){
+    ctx.fillStyle="#c94840";
+
+    rounded(
+      -s*.065,s*.015,
+      s*.13,s*.13,
+      s*.01
+    );
+
+    ctx.fill();
+
+    ctx.fillStyle="white";
+    ctx.textAlign="center";
+    ctx.textBaseline="middle";
+    ctx.font=`bold ${s*.095}px Arial`;
+    ctx.fillText("L",0,s*.08);
+  }
+
+  ctx.restore();
+}
+
+function spaceScene(now){
+  const W=canvas.width,H=canvas.height;
+  const t=scene==="launch"?(now-startedAt)/1000:0;
+
+  const tilt=elevation!==null&&baseElevation!==null
+    ?clamp(elevation-baseElevation,-.15,.45)
+    :0;
+
+  const roof=clamp(
+    anchor.y*H+Math.tan(tilt)*H*.8,
+    H*.28,
+    H*.9
+  );
+
+  const cx=clamp(
+    (anchor.x+anchor.w/2)*W,
+    W*.25,
+    W*.75
+  );
+
+  const s=clamp(
+    anchor.w*W,
+    W*.3,
+    W*.62
+  );
+
+  ctx.save();
+  ctx.lineWidth=Math.max(1,W*.003);
+  ctx.shadowColor="#ffcf67";
+  ctx.shadowBlur=14;
+
+  oval(
+    cx,roof,
+    s*.42,s*.065,
+    "rgba(255,207,103,.07)",
+    "#ffcf67"
+  );
+
+  oval(
+    cx,roof,
+    s*.33,s*.04,
+    null,
+    "rgba(255,235,170,.7)"
+  );
+
+  ctx.shadowBlur=0;
+
+  if(scene==="armed"){
+    ctx.restore();
+    return;
+  }
+
+  const rise=ease(t/2.2);
+
+  const ufoX=
+    cx+(W*.5-cx)*rise+
+    Math.sin(t*1.7)*W*.035*rise;
+
+  const ufoY=
+    (roof+s*.18)*(1-rise)+
+    H*.27*rise+
+    Math.sin(t*2.1)*H*.012*rise;
+
+  if(rise<.97){
+    ctx.beginPath();
+    ctx.rect(0,0,W,roof+2);
+    ctx.clip();
+  }
+
+  if(t>.7){
     ctx.save();
-    ctx.globalAlpha*=.22;
-    ctx.strokeStyle="#ffcf67";
+    ctx.globalAlpha=.1+.025*Math.sin(t*3);
+    ctx.fillStyle="#a3efd1";
 
-    for(let i=0;i<4;i++){
-      const x=b.x+b.w*(.15+i*.23);
+    ctx.beginPath();
+    ctx.moveTo(ufoX-s*.11,ufoY+s*.08);
+    ctx.lineTo(cx+s*.28,roof);
+    ctx.lineTo(cx-s*.28,roof);
+    ctx.lineTo(ufoX+s*.11,ufoY+s*.08);
+    ctx.closePath();
+    ctx.fill();
+
+    ctx.restore();
+  }
+
+  saucer(
+    ufoX,ufoY,
+    s*.83,
+    t,
+    Math.sin(t*3)*.12,
+    true
+  );
+
+  if(t>1.5){
+    const r=ease((t-1.5)/2);
+
+    const x=
+      cx+(W*.79-cx)*r+
+      Math.sin(t*2)*W*.035;
+
+    const y=roof*(1-r)+H*.14*r;
+
+    const flip=t>4
+      ?Math.PI+Math.sin(t)*.15
+      :Math.sin(t*3)*.2;
+
+    saucer(x,y,s*.38,t+1,flip);
+  }
+
+  if(t>3){
+    const r=ease((t-3)/1.4);
+
+    alien(
+      W*.23,
+      roof*(1-r)+H*.47*r+
+      Math.sin(t*1.7)*H*.013,
+      s*.26,
+      t,
+      true
+    );
+  }
+
+  if(t>1){
+    ctx.save();
+    ctx.strokeStyle="#ffecb9";
+    ctx.lineWidth=1;
+
+    for(let i=0;i<10;i++){
+      const x=W*(.08+((i*.173)%.85));
+      const y=H*(.12+((i*.117)%.4));
+
+      ctx.globalAlpha=
+        .15+.25*Math.abs(Math.sin(t+i));
 
       ctx.beginPath();
-      ctx.moveTo(x,b.y+b.h*.1);
-
-      ctx.lineTo(
-        x+Math.sin(t+i)*b.w*.25,
-        b.y-b.h*(.15+.1*Math.sin(t+i))
-      );
-
+      ctx.moveTo(x-3,y);
+      ctx.lineTo(x+3,y);
+      ctx.moveTo(x,y-3);
+      ctx.lineTo(x,y+3);
       ctx.stroke();
     }
 
     ctx.restore();
   }
 
-  let archColor="#ffcf67";
-
-  if(activated&&vibe==="party"){
-    const gradient=ctx.createLinearGradient(l,top,r,bottom);
-    gradient.addColorStop(0,"#ffcf67");
-    gradient.addColorStop(.45,"#80dfed");
-    gradient.addColorStop(.75,"#ff63de");
-    gradient.addColorStop(1,"#ffcf67");
-    archColor=gradient;
-  }
-
-  if(activated&&vibe==="chill")archColor="#80dfed";
-
-  ctx.strokeStyle=archColor;
-  ctx.lineWidth=Math.max(2,b.w*.008);
-  ctx.lineCap="round";
-  ctx.shadowColor=activated?theme.color:"#ffcf67";
-  ctx.shadowBlur=b.w*.055*power;
-
-  ctx.beginPath();
-  ctx.moveTo(l,bottom);
-  ctx.lineTo(l,top+radius);
-  ctx.arc((l+r)/2,top+radius,radius,Math.PI,0);
-  ctx.lineTo(r,bottom);
-  ctx.stroke();
-  ctx.shadowBlur=0;
-
-  const px=l+u*.13,pw=u*.74,ph=Math.max(b.h*.12,8);
-
-  ctx.fillStyle="rgba(8,9,10,.88)";
-  rounded(px,screenY,pw,ph,3);
-  ctx.fill();
-
-  ctx.strokeStyle=activated?theme.color:"#8c7138";
-  ctx.lineWidth=1;
-  ctx.stroke();
-
-  const space=pw*.82/17;
-  const base=screenY+ph*.88;
-
-  ctx.fillStyle=activated?theme.color:"#ffcf67";
-  ctx.shadowColor=ctx.fillStyle;
-  ctx.shadowBlur=activated?6:2;
-
-  for(let i=0;i<17;i++){
-    const envelope=Math.sin((i+1)/18*Math.PI);
-
-    const level=activated
-      ?.18+.82*Math.abs(
-        Math.sin(t*3.2+i*.7)*Math.cos(t*1.5+i*.2)
-      )
-      :.22;
-
-    const h=Math.max(2,ph*.75*envelope*level);
-
-    ctx.fillRect(
-      px+pw*.09+i*space,
-      base-h,
-      Math.max(1,space*.45),
-      h
-    );
-  }
-
-  ctx.shadowBlur=0;
-
-  const sy=screenY+ph+b.h*.045;
-  const sh=Math.max(8,Math.min(b.h*.18,bottom-sy-b.h*.035));
-
-  for(let j=0;j<2;j++){
-    const x=l+u*.12+j*u*.41,w=u*.34;
-
-    ctx.fillStyle="rgba(18,19,20,.92)";
-    rounded(x,sy,w,sh,4);
-    ctx.fill();
-    ctx.strokeStyle="#75603e";
-    ctx.stroke();
-
-    ctx.fillStyle="rgba(185,158,104,.35)";
-
-    for(let row=1;row<7;row++){
-      for(let col=1;col<7;col++){
-        ctx.beginPath();
-
-        ctx.arc(
-          x+w*col/7,
-          sy+sh*row/7,
-          Math.max(.5,b.w*.002),
-          0,
-          Math.PI*2
-        );
-
-        ctx.fill();
-      }
-    }
-  }
-
-  if(activated){
-    for(let j=0;j<3;j++){
-      ctx.strokeStyle=theme.color;
-      ctx.globalAlpha=fade*.35;
-      ctx.lineWidth=Math.max(1,b.w*.003);
-      ctx.beginPath();
-
-      for(let i=0;i<=50;i++){
-        const x=b.x-b.w*.12+b.w*1.24*i/50;
-
-        const y=
-          b.y+b.h+b.h*.04+j*b.h*.025+
-          Math.sin(i*.24-t*1.7+j*.8)*b.h*.02;
-
-        if(i)ctx.lineTo(x,y);
-        else ctx.moveTo(x,y);
-      }
-
-      ctx.stroke();
-    }
-
-    ctx.globalAlpha=fade;
-
-    for(let i=0;i<theme.notes;i++){
-      const phase=(t*.16+i/theme.notes)%1;
-      const side=i%2?-1:1;
-
-      const x=
-        b.x+b.w*.55+
-        side*b.w*(.53+.08*Math.sin(t+i));
-
-      const y=b.y+b.h*(.95-phase*.95);
-
-      ctx.globalAlpha=fade*Math.sin(phase*Math.PI)*.9;
-
-      ctx.fillStyle=vibe==="party"&&i%2
-        ?"#ffcf67":theme.color;
-
-      ctx.shadowColor=ctx.fillStyle;
-      ctx.shadowBlur=8;
-      ctx.font=`${Math.max(16,b.w*(.07+.015*(i%3)))}px Arial`;
-
-      ctx.fillText(i%2?"♪":"♫",x,y);
-    }
-
-    ctx.shadowBlur=0;
-    ctx.globalAlpha=fade;
-
-    if(vibe==="party"){
-      for(let i=0;i<2;i++){
-        ellipse(
-          b.x+b.w/2,
-          b.y+b.h*1.06,
-          b.w*(.55+i*.13+.025*Math.sin(t)),
-          b.h*(.06+i*.025),
-          theme.color,
-          .5,
-          2
-        );
-      }
-    }
-
-    const age=(now-activatedAt)/1000;
-
-    if(age<.7){
-      ellipse(
-        b.x+b.w/2,
-        b.y+b.h*.6,
-        b.w*(.1+age),
-        b.h*(.1+age*.6),
-        "#ffcf67",
-        1-age/.7,
-        2
-      );
-    }
-
-    ripples=ripples.filter(p=>now-p.time<1400);
-
-    for(const p of ripples){
-      const k=(now-p.time)/1400;
-
-      ellipse(
-        p.x*W,p.y*H,
-        b.w*k,
-        b.h*.16*k,
-        theme.color,
-        (1-k)*.65,
-        2
-      );
-    }
-  }
-
   ctx.restore();
-}
 
-function activate(){
-  if(!active||reviewing||!live(performance.now()))return;
+  $("caption").textContent=t<2.5
+    ?"Student pilot. Please be patient."
+    :t<6
+      ?"Wrong turn. Right campus."
+      :"Please don't tell our captain.";
 
-  activated=true;
-  activatedAt=performance.now();
-
-  initAudio();
-
-  $("activate").hidden=true;
-  $("vibes").hidden=false;
-
-  setVibe(vibe);
-}
-
-function setVibe(next){
-  if(!activated||!THEMES[next])return;
-
-  vibe=next;
-  noteIndex=0;
-
-  for(const button of vibeButtons){
-    button.classList.toggle(
-      "selected",
-      button.dataset.vibe===next
-    );
-  }
-
-  $("title").textContent="Now playing: "+next.toUpperCase();
-}
-
-$("activate").onclick=activate;
-
-canvas.addEventListener("pointerup",event=>{
-  if(!activated){
-    activate();
-    return;
-  }
-
-  if(live(performance.now())){
-    ripples.push({
-      x:event.clientX/innerWidth,
-      y:event.clientY/innerHeight,
-      time:performance.now()
-    });
-  }
-});
-
-for(const button of vibeButtons){
-  button.onclick=()=>setVibe(button.dataset.vibe);
+  status("Photo or video? The aliens are ready.");
 }
 
 function gateMusic(on){
   if(master&&audio){
     master.gain.setTargetAtTime(
-      on ? .14 : 0,
+      on ? .12 : 0,
       audio.currentTime,
       .08
     );
   }
 }
 
-function note(midi,start,length,gain,type="sine"){
+function note(midi,start,length,volume){
   const o=audio.createOscillator();
   const g=audio.createGain();
 
-  o.type=type;
+  o.type="sine";
   o.frequency.value=440*Math.pow(2,(midi-69)/12);
 
   g.gain.setValueAtTime(.001,start);
-  g.gain.exponentialRampToValueAtTime(gain,start+.015);
+  g.gain.exponentialRampToValueAtTime(volume,start+.025);
   g.gain.exponentialRampToValueAtTime(.001,start+length);
 
   o.connect(g);
   g.connect(master);
   o.start(start);
   o.stop(start+length+.03);
+
+  o.onended=()=>{
+    o.disconnect();
+    g.disconnect();
+  };
+}
+
+function boing(){
+  if(!audio||audio.state!=="running")return;
+
+  const t=audio.currentTime;
+  const o=audio.createOscillator();
+  const g=audio.createGain();
+
+  o.frequency.setValueAtTime(520,t);
+  o.frequency.exponentialRampToValueAtTime(160,t+.16);
+  o.frequency.exponentialRampToValueAtTime(680,t+.45);
+
+  g.gain.setValueAtTime(.001,t);
+  g.gain.exponentialRampToValueAtTime(.3,t+.03);
+  g.gain.exponentialRampToValueAtTime(.001,t+.55);
+
+  o.connect(g);
+  g.connect(master);
+  o.start(t);
+  o.stop(t+.6);
 
   o.onended=()=>{
     o.disconnect();
@@ -719,7 +794,6 @@ function initAudio(){
       audio=new Audio();
       master=audio.createGain();
       master.gain.value=0;
-
       audioOutput=audio.createMediaStreamDestination();
 
       master.connect(audio.destination);
@@ -740,26 +814,25 @@ function initAudio(){
         }
 
         while(nextNote<audio.currentTime+.2){
-          const theme=THEMES[vibe];
+          const melody=[72,79,76,67,74,81,69,76];
 
           note(
-            theme.melody[noteIndex%8],
+            melody[noteIndex%8],
             nextNote,
-            theme.beat*.8,
-            .35,
-            vibe==="chill"?"sine":"triangle"
+            .28,
+            .32
           );
 
-          if(noteIndex%2===0){
+          if(noteIndex%4===0){
             note(
-              [48,48,53,55][Math.floor(noteIndex/4)%4],
+              48+(noteIndex%8===0?0:7),
               nextNote,
-              theme.beat,
-              .45
+              .7,
+              .3
             );
           }
 
-          nextNote+=theme.beat;
+          nextNote+=.44;
           noteIndex++;
         }
       },100);
@@ -779,7 +852,7 @@ function mime(){
       "video/mp4",
       "video/webm;codecs=vp8,opus",
       "video/webm"
-    ].find(type=>MediaRecorder.isTypeSupported(type))||""
+    ].find(t=>MediaRecorder.isTypeSupported(t))||""
     :"";
 }
 
@@ -867,11 +940,12 @@ function remember(blob){
   lastURL=URL.createObjectURL(blob);
 
   const ext=blob.type.startsWith("image/")
-    ?"jpg":blob.type.includes("mp4")?"mp4":"webm";
+    ?"jpg"
+    :blob.type.includes("mp4")?"mp4":"webm";
 
   lastFile=new File(
     [blob],
-    `TIP-Jukebox-${Date.now()}.${ext}`,
+    `TIP-Spaceport-${Date.now()}.${ext}`,
     {type:blob.type}
   );
 
@@ -895,9 +969,8 @@ function retake(){
 }
 
 function cleanupRecording(){
-  recordStream?.getVideoTracks().forEach(track=>track.stop());
+  recordStream?.getVideoTracks().forEach(t=>t.stop());
   recordStream=null;
-
   clearTimeout(limitTimer);
 }
 
@@ -937,8 +1010,8 @@ function startRecording(){
       videoBitsPerSecond:5000000
     });
 
-    recorder.ondataavailable=event=>{
-      if(event.data.size)chunks.push(event.data);
+    recorder.ondataavailable=e=>{
+      if(e.data.size)chunks.push(e.data);
     };
 
     recorder.onerror=()=>{
@@ -1036,10 +1109,8 @@ $("shutter").onclick=()=>{
 
   if(countdown){
     countdownEnd=performance.now()+countdown*1000;
-
     $("count").firstElementChild.textContent=countdown;
     $("count").hidden=false;
-
     controls();
   }else{
     performCapture();
@@ -1072,7 +1143,7 @@ async function saveOrShare(){
     ){
       await navigator.share({
         files:[lastFile],
-        title:"My Black Box Jukebox moment"
+        title:"My Black Box Spaceport moment"
       });
 
       return;
@@ -1096,9 +1167,10 @@ $("sound").onclick=()=>{
   initAudio();
 
   $("sound").setAttribute("aria-pressed",String(soundOn));
+
   $("sound").setAttribute(
     "aria-label",
-    soundOn?"Mute music":"Enable music"
+    soundOn?"Mute space sounds":"Enable space sounds"
   );
 
   $("sound").textContent=soundOn?"♫":"♪";
@@ -1106,44 +1178,39 @@ $("sound").onclick=()=>{
   if(!soundOn)gateMusic(false);
 };
 
-function resetTracking(){
+function resetScene(){
   target=null;
   candidate=null;
+  anchor=null;
+
   hits=0;
   lastSeen=0;
   lastCandidate=0;
   lastScan=0;
+
   failed=false;
+  scene="scan";
 
-  activated=false;
-  vibe="classic";
-  ripples=[];
+  baseElevation=null;
+  elevation=null;
+  tiltHold=0;
 
-  $("activate").hidden=true;
-  $("vibes").hidden=true;
-  $("title").textContent="Jukebox Mode";
-
-  for(const button of vibeButtons){
-    button.classList.toggle(
-      "selected",
-      button.dataset.vibe==="classic"
-    );
-  }
+  $("launch").hidden=true;
+  $("caption").textContent="";
 }
 
 async function openCamera(){
   gateMusic(false);
 
-  stream?.getTracks().forEach(track=>track.stop());
+  stream?.getTracks().forEach(t=>t.stop());
 
   stream=null;
   active=false;
 
-  resetTracking();
+  resetScene();
 
   stream=await navigator.mediaDevices.getUserMedia({
     audio:false,
-
     video:{
       facingMode:{ideal:front?"user":"environment"},
       width:{ideal:1280},
@@ -1157,7 +1224,6 @@ async function openCamera(){
   await video.play();
 
   resize();
-
   active=true;
 
   $("welcome").hidden=true;
@@ -1170,6 +1236,8 @@ $("start").onclick=async()=>{
   $("start").disabled=true;
   $("error").textContent="";
 
+  const motion=requestTilt();
+
   initAudio();
 
   try{
@@ -1181,6 +1249,8 @@ $("start").onclick=async()=>{
     }
 
     await openCamera();
+
+    sensorAllowed=await motion;
   }catch(error){
     gateMusic(false);
 
@@ -1223,7 +1293,7 @@ function closeCamera(){
 
   cancelCountdown();
 
-  stream?.getTracks().forEach(track=>track.stop());
+  stream?.getTracks().forEach(t=>t.stop());
 
   stream=null;
   active=false;
@@ -1239,7 +1309,7 @@ function closeCamera(){
   $("welcome").hidden=false;
   $("hud").hidden=true;
 
-  resetTracking();
+  resetScene();
 }
 
 $("close").onclick=closeCamera;
@@ -1277,7 +1347,11 @@ function render(now){
 
   ctx.restore();
 
-  if(!failed&&now-lastScan>=220){
+  if(
+    scene==="scan"&&
+    !failed&&
+    now-lastScan>=220
+  ){
     lastScan=now;
 
     try{
@@ -1289,32 +1363,35 @@ function render(now){
     }
   }
 
-  const found=live(now);
+  $("launch").hidden=
+    scene!=="armed"||recording||!!countdownEnd;
 
-  $("activate").hidden=
-    !found||activated||recording||!!countdownEnd;
+  if(scene==="armed"){
+    spaceScene(now);
 
-  if(found){
-    drawJukebox(now);
+    const tiltAvailable=
+      sensorAllowed&&elevation!==null;
+
+    $("launch").textContent=tiltAvailable
+      ?"Tilt your phone up ↑"
+      :"Tap to reveal UFOs";
 
     status(
-      activated
-        ?"Your campus. Your soundtrack."
-        :"Tap the jukebox to activate."
+      tiltAvailable
+        ?"Tilt up. Watch what escapes from the box."
+        :"Tap to reveal the spaceport."
     );
-
-    gateMusic(activated&&soundOn);
+  }else if(scene==="launch"){
+    spaceScene(now);
   }else{
-    if(target&&now-lastSeen>3500)target=null;
-
     status(
       failed
         ?"Box detection unavailable."
-        :"Point at the black box."
+        :"Find the black box."
     );
-
-    gateMusic(false);
   }
+
+  gateMusic(soundOn&&scene==="launch");
 
   if(recording){
     $("timer").textContent=
@@ -1354,7 +1431,7 @@ addEventListener("pagehide",()=>{
 
   if(recording)stopRecording();
 
-  stream?.getTracks().forEach(track=>track.stop());
+  stream?.getTracks().forEach(t=>t.stop());
 
   stream=null;
   active=false;
@@ -1369,6 +1446,8 @@ addEventListener("pagehide",()=>{
   $("review").hidden=true;
   $("hud").hidden=true;
   $("welcome").hidden=false;
+
+  resetScene();
 });
 
 resize();
