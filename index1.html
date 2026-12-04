@@ -3,18 +3,19 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Black Box Spaceport</title>
+<title>Black Box Worlds</title>
 <style>
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:white;font-family:Arial,sans-serif}button{border:0;color:white;font:600 14px Arial;cursor:pointer}button:disabled{opacity:.4}[hidden]{display:none!important}#camera{position:fixed;opacity:0;width:1px;height:1px;pointer-events:none}#view{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}#welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#111;text-align:center;padding:26px}h1{font-size:38px;line-height:1.1}p{color:#ccc;line-height:1.5}.yellow{background:#ffcf67;color:#111;padding:15px 26px;border-radius:28px}#error{color:#ffd2a8;max-width:340px}#hud{position:fixed;inset:0;z-index:3;pointer-events:none}.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}.round{width:42px;height:42px;border-radius:50%;background:#111a;pointer-events:auto;font-size:21px}.tools{display:flex;gap:8px}.pill{padding:11px 13px;border-radius:24px;background:#111a;font-size:13px}.top #delay{font-size:12px}#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 54px);left:15px;right:15px;text-align:center;font-size:13px;text-shadow:0 2px 6px black}#launch{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);border:1px solid #ffcf67;background:#111d;color:#ffcf67;border-radius:26px;padding:15px 22px;pointer-events:auto;white-space:nowrap}#bottom{position:absolute;bottom:0;left:0;right:0;padding:12px 18px max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111d);pointer-events:auto}#caption{text-align:center;margin:0 0 14px;font-size:14px;text-shadow:0 2px 8px black;min-height:18px}.modes{display:flex;justify-content:center;gap:26px;margin:8px 0 14px}.modes button{background:none;padding:7px 0}.modes .selected{color:#ffcf67;border-bottom:2px solid #ffcf67}.capture-row{display:flex;align-items:center;justify-content:space-between;max-width:380px;margin:auto}.side{width:46px;height:46px;border-radius:14px;background:#ffffff22;font-size:24px}#shutter{width:76px;height:76px;padding:5px;border:3px solid white;border-radius:50%;background:transparent}#shutter span{display:block;width:100%;height:100%;background:white;border-radius:50%;transition:.15s}#shutter.video span{background:#ff4b47}#shutter.recording span{border-radius:8px;transform:scale(.55)}#timer{height:18px;text-align:center;color:#ffcf67;font-size:12px}#count{position:fixed;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}#count span{display:grid;place-items:center;width:115px;height:115px;border-radius:50%;border:3px solid #ffcf67;background:#1118;color:white;font-size:70px;box-shadow:0 0 25px #ffcf6766}#review{position:fixed;inset:0;z-index:6;background:#111}#photoPreview,#videoPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#review .top{z-index:2}#reviewBottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:26px 18px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111f)}.actions{display:flex;justify-content:center;gap:12px}.actions button{min-width:125px}#share{background:#ffffff15;border:1px solid white;border-radius:28px;padding:15px 26px}#retake{background:none;text-decoration:underline;margin-top:16px;padding:8px}#toast{position:fixed;left:20px;right:20px;top:40%;z-index:20;text-align:center;pointer-events:none}#toast span{display:inline-block;background:#111e;padding:14px 18px;border:1px solid #ffffff33;border-radius:16px;max-width:350px;font-size:14px;line-height:1.4}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#111;color:white;font-family:Arial,sans-serif}button{border:0;color:white;font:600 14px Arial;cursor:pointer}button:disabled{opacity:.4}[hidden]{display:none!important}#camera{position:fixed;opacity:0;width:1px;height:1px;pointer-events:none}#view{position:fixed;inset:0;width:100%;height:100%;touch-action:manipulation}#welcome{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:#111;text-align:center;padding:26px}h1{font-size:38px;line-height:1.1}p{color:#ccc;line-height:1.5}.yellow{background:#ffcf67;color:#111;padding:15px 26px;border-radius:28px}#error{color:#ffd2a8;max-width:340px}#hud{position:fixed;inset:0;z-index:3;pointer-events:none}.top{position:absolute;top:max(18px,env(safe-area-inset-top));left:16px;right:16px;display:flex;align-items:center;justify-content:space-between;gap:8px}.round{width:42px;height:42px;border-radius:50%;background:#111a;pointer-events:auto;font-size:21px}.tools{display:flex;gap:8px}.pill{padding:11px 13px;border-radius:24px;background:#111a;font-size:13px}.top #delay{font-size:12px}#status{position:absolute;top:calc(max(18px,env(safe-area-inset-top)) + 54px);left:15px;right:15px;text-align:center;font-size:13px;text-shadow:0 2px 6px black}#bottom{position:absolute;bottom:0;left:0;right:0;padding:12px 18px max(22px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111d);pointer-events:auto}#caption{text-align:center;margin:0 0 14px;font-size:14px;text-shadow:0 2px 8px black;min-height:18px}.modes{display:flex;justify-content:center;gap:26px;margin:8px 0 14px}.modes button{background:none;padding:7px 0}.modes .selected{color:#ffcf67;border-bottom:2px solid #ffcf67}.capture-row{display:flex;align-items:center;justify-content:space-between;max-width:380px;margin:auto}.side{width:46px;height:46px;border-radius:14px;background:#ffffff22;font-size:24px}#shutter{width:76px;height:76px;padding:5px;border:3px solid white;border-radius:50%;background:transparent}#shutter span{display:block;width:100%;height:100%;background:white;border-radius:50%;transition:.15s}#shutter.video span{background:#ff4b47}#shutter.recording span{border-radius:8px;transform:scale(.55)}#timer{height:18px;text-align:center;color:#ffcf67;font-size:12px}#count{position:fixed;inset:0;z-index:4;display:grid;place-items:center;pointer-events:none}#count span{display:grid;place-items:center;width:115px;height:115px;border-radius:50%;border:3px solid #ffcf67;background:#1118;color:white;font-size:70px;box-shadow:0 0 25px #ffcf6766}#review{position:fixed;inset:0;z-index:6;background:#111}#photoPreview,#videoPreview{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#review .top{z-index:2}#reviewBottom{position:absolute;bottom:0;left:0;right:0;text-align:center;padding:26px 18px max(24px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#111f)}.actions{display:flex;justify-content:center;gap:12px}.actions button{min-width:125px}#share{background:#ffffff15;border:1px solid white;border-radius:28px;padding:15px 26px}#retake{background:none;text-decoration:underline;margin-top:16px;padding:8px}#toast{position:fixed;left:20px;right:20px;top:40%;z-index:20;text-align:center;pointer-events:none}#toast span{display:inline-block;background:#111e;padding:14px 18px;border:1px solid #ffffff33;border-radius:16px;max-width:350px;font-size:14px;line-height:1.4}
+.worlds{display:flex;justify-content:center;gap:8px;margin:0 auto 8px}.worlds button{background:#14202bcc;border:1px solid #ffffff40;border-radius:22px;padding:10px 17px;min-height:40px}.worlds button.selected{background:#ffcf67;color:#111;border-color:#ffcf67}#caption{font-size:12px;margin-bottom:8px;min-height:14px}@media(max-height:500px){#bottom{padding-top:0}.worlds{position:fixed;left:10px;top:90px;flex-direction:column}.worlds button{padding:8px}.capture-row{max-width:310px}#shutter{width:60px;height:60px}.modes{margin:0 0 4px}}
 </style>
 </head>
 <body>
 <video id="camera" autoplay muted playsinline webkit-playsinline></video><canvas id="view"></canvas>
-<div id="welcome"><div><h1>They have landed.</h1><p>Find the box. Tilt up.</p><button id="start" class="yellow">Start camera</button><p id="error" role="alert"></p></div></div>
+<div id="welcome"><div><h1>Unbox another world.</h1><p>Scan the box. Tilt up.</p><button id="start" class="yellow">Start camera</button><p id="error" role="alert"></p></div></div>
 <div id="hud" hidden>
-<div class="top"><button id="close" class="round" aria-label="Close camera">×</button><span class="pill">Space mode</span><div class="tools"><button id="delay" class="round" aria-label="Countdown off">0s</button><button id="sound" class="round" aria-label="Mute space sounds" aria-pressed="true">♫</button></div></div>
-<div id="status" role="status">Scan the box.</div><button id="launch" hidden>Tilt your phone up ↑</button>
-<div id="bottom"><div id="caption"></div><div class="modes"><button id="photoMode" class="selected">PHOTO</button><button id="videoMode">VIDEO</button></div><div id="timer"></div><div class="capture-row"><button id="gallery" class="side" aria-label="Last capture" disabled>▧</button><button id="shutter" aria-label="Take photo"><span></span></button><button id="switchCamera" class="side" aria-label="Switch camera">↻</button></div></div>
+<div class="top"><button id="close" class="round" aria-label="Close camera">×</button><span class="pill">Black Box Worlds</span><div class="tools"><button id="delay" class="round" aria-label="Countdown off">0s</button><button id="sound" class="round" aria-label="Mute sounds" aria-pressed="true">♫</button></div></div>
+<div id="status" role="status">Scan the box.</div>
+<div id="bottom"><div id="caption"></div><div class="worlds" role="group" aria-label="Choose a world"><button id="spaceWorld" class="selected" aria-pressed="true">Space</button><button id="forestWorld" aria-pressed="false">Forest</button><button id="oceanWorld" aria-pressed="false">Ocean</button></div><div class="modes"><button id="photoMode" class="selected">PHOTO</button><button id="videoMode">VIDEO</button></div><div id="timer"></div><div class="capture-row"><button id="gallery" class="side" aria-label="Last capture" disabled>▧</button><button id="shutter" aria-label="Take photo"><span></span></button><button id="switchCamera" class="side" aria-label="Switch camera">↻</button></div></div>
 </div>
 <div id="count" hidden><span>3</span></div>
 <div id="review" hidden><img id="photoPreview" alt="Captured photo" hidden><video id="videoPreview" playsinline controls hidden></video><div class="top"><button id="back" class="round" aria-label="Back to camera">‹</button><span class="pill">Preview</span><span style="width:42px"></span></div><div id="reviewBottom"><div class="actions"><button id="save" class="yellow">Save</button><button id="share">Share</button></div><button id="retake">Retake</button></div></div>
@@ -84,8 +85,8 @@ function onTilt(event){
  }
 }
 addEventListener('deviceorientation',onTilt);
-function launch(){if(!active||reviewing||!anchor||scene==='launch')return;scene='launch';baseRoll=roll;sway=0;startedAt=performance.now();$('launch').hidden=true;initAudio();if(soundOn)boing();}
-$('launch').onclick=launch;
+function launch(){if(!active||reviewing||!anchor||scene==='launch')return;scene='launch';baseRoll=roll;sway=0;startedAt=performance.now();initAudio();if(soundOn)boing();}
+
 canvas.addEventListener('pointerup',()=>{if(scene==='armed')launch();});
 function rounded(x,y,w,h,r){r=Math.max(0,Math.min(r,w/2,h/2));ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function oval(x,y,rx,ry,fill,stroke){ctx.beginPath();ctx.ellipse(x,y,Math.max(1,rx),Math.max(1,ry),0,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill();}if(stroke){ctx.strokeStyle=stroke;ctx.stroke();}}
@@ -157,24 +158,118 @@ function spaceScene(now){
  ctx.restore();$('caption').textContent='';status(t<6?'Tilt left or right ↔':'');
 }
 
+let world='space';
+function chooseWorld(next){
+ if(recording||stopping||busy||countdownEnd||reviewing)return;
+ world=next;
+ for(const name of ['space','forest','ocean']){const b=$(name+'World');b.classList.toggle('selected',name===next);b.setAttribute('aria-pressed',String(name===next));}
+ if(scene==='launch'){startedAt=performance.now();baseRoll=roll;}
+ $('caption').textContent='';
+}
+for(const name of ['space','forest','ocean'])$(name+'World').onclick=()=>chooseWorld(name);
+function sceneDim(t){return .2*ease((t-8.5)/1.3);}
+function drawWorld(now){
+ const t=scene==='launch'?(now-startedAt)/1000:0;
+ if(scene==='launch'){ctx.save();ctx.fillStyle=`rgba(3,8,18,${sceneDim(t)})`;ctx.fillRect(0,0,canvas.width,canvas.height);ctx.restore();}
+ if(world==='space')spaceScene(now);else natureScene(now,world);
+ $('caption').textContent=scene==='launch'&&t>8.5?'A little beyond ordinary.':'';
+}
+function bezierShape(points,color){ctx.beginPath();ctx.moveTo(...points[0]);for(let i=1;i<points.length;i++)ctx.bezierCurveTo(...points[i]);ctx.closePath();ctx.fillStyle=color;ctx.fill();}
+function magicBox(x,y,s,t,color='#a9ffbb'){
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t)*.1);ctx.shadowColor=color;ctx.shadowBlur=s*.24;
+ ctx.fillStyle='#171e26';ctx.beginPath();ctx.moveTo(-s*.5,-s*.22);ctx.lineTo(0,-s*.48);ctx.lineTo(s*.5,-s*.22);ctx.lineTo(0,s*.04);ctx.closePath();ctx.fill();ctx.strokeStyle=color;ctx.lineWidth=Math.max(1,s*.025);ctx.stroke();
+ ctx.shadowBlur=0;ctx.fillStyle='#0a1017';ctx.beginPath();ctx.moveTo(-s*.5,-s*.22);ctx.lineTo(0,s*.04);ctx.lineTo(0,s*.59);ctx.lineTo(-s*.5,s*.32);ctx.closePath();ctx.fill();ctx.stroke();
+ ctx.fillStyle='#273443';ctx.beginPath();ctx.moveTo(0,s*.04);ctx.lineTo(s*.5,-s*.22);ctx.lineTo(s*.5,s*.32);ctx.lineTo(0,s*.59);ctx.closePath();ctx.fill();ctx.stroke();ctx.restore();
+}
+function tree(x,y,s,t){
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t)*.035);
+ const g=ctx.createLinearGradient(0,-s,0,0);g.addColorStop(0,'#496974');g.addColorStop(1,'#102d3b');oval(0,0,s*.48,s*.14,g);
+ ctx.fillStyle='#234239';ctx.beginPath();ctx.moveTo(-s*.43,0);ctx.lineTo(0,s*.25);ctx.lineTo(s*.43,0);ctx.closePath();ctx.fill();oval(0,-s*.035,s*.48,s*.11,'#81d49b');
+ ctx.fillStyle='#6e4d4c';rounded(-s*.055,-s*.7,s*.11,s*.7,s*.04);ctx.fill();
+ for(let i=0;i<5;i++){const a=i*2.4;oval(Math.sin(a)*s*.19,-s*(.65+(i%3)*.15),s*(.23+(i%2)*.07),s*.27,['#73d9a7','#3dba8b','#a7e0a7'][i%3]);}
+ ctx.shadowColor='#d5ffe5';ctx.shadowBlur=7;for(let i=0;i<4;i++)oval(Math.sin(i*2.1)*s*.3,-s*(.6+i*.1),s*.015,s*.015,'#e5ffab');ctx.restore();
+}
+function mushroom(x,y,s,t){
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t)*.1);ctx.fillStyle='#c0efdb';rounded(-s*.075,-s*.4,s*.15,s*.43,s*.05);ctx.fill();
+ ctx.shadowColor='#b7b4ff';ctx.shadowBlur=s*.3;oval(0,-s*.4,s*.36,s*.22,'#b0a4ff');ctx.shadowBlur=0;
+ for(let i=0;i<4;i++)oval((i-1.5)*s*.14,-s*.42+Math.sin(i)*s*.07,s*.035,s*.025,'#f1ffe6');ctx.restore();
+}
+function dolphin(x,y,s,t,flip=1){
+ ctx.save();ctx.translate(x,y);ctx.scale(flip,1);ctx.rotate(Math.sin(t)*.12);
+ const g=ctx.createLinearGradient(0,-s*.2,0,s*.2);g.addColorStop(0,'#69bfe5');g.addColorStop(.6,'#93d3ed');g.addColorStop(1,'#e0f8ff');
+ bezierShape([[-s*.48,0],[-s*.15,-s*.33,s*.28,-s*.29,s*.44,-s*.07],[s*.68,-s*.07,s*.67,s*.02,s*.43,s*.04],[s*.18,s*.3,-s*.21,s*.23,-s*.48,0]],g);
+ bezierShape([[-s*.43,0],[-s*.68,-s*.21,-s*.7,-s*.08,-s*.59,s*.01],[-s*.76,s*.17,-s*.64,s*.21,-s*.43,0]],'#68add2');
+ bezierShape([[-s*.08,-s*.18],[s*.04,-s*.51,s*.17,-s*.2,s*.22,-s*.17]],'#469dc8');
+ bezierShape([[0,s*.06],[s*.02,s*.37,s*.25,s*.25,s*.22,s*.1]],'#68add2');
+ oval(s*.34,-s*.075,s*.022,s*.027,'#172f48');oval(s*.346,-s*.085,s*.007,s*.008,'white');
+ ctx.strokeStyle='#2c6b89';ctx.lineWidth=Math.max(1,s*.013);ctx.beginPath();ctx.moveTo(s*.35,s*.045);ctx.quadraticCurveTo(s*.45,s*.09,s*.51,s*.025);ctx.stroke();ctx.restore();
+}
+function seal(x,y,s,t){
+ ctx.save();ctx.translate(x,y);ctx.rotate(Math.sin(t)*.12);
+ const g=ctx.createLinearGradient(0,-s*.3,0,s*.4);g.addColorStop(0,'#e9efff');g.addColorStop(1,'#809ebd');
+ oval(0,s*.13,s*.37,s*.27,g);oval(s*.18,-s*.08,s*.25,s*.24,g);oval(-s*.3,s*.26,s*.22,s*.09,'#90aecb');oval(s*.11,s*.3,s*.16,s*.07,'#9ebbd7');
+ oval(s*.12,-s*.13,s*.022,s*.029,'#263b50');oval(s*.28,-s*.13,s*.022,s*.029,'#263b50');oval(s*.2,-s*.03,s*.037,s*.025,'#344c67');
+ ctx.strokeStyle='#476482';ctx.lineWidth=Math.max(1,s*.01);for(const side of [-1,1])for(let i=0;i<3;i++){ctx.beginPath();ctx.moveTo(s*.2+side*s*.045,s*.005);ctx.lineTo(s*.2+side*s*.16,s*(-.025+i*.04));ctx.stroke();}ctx.restore();
+}
+function jelly(x,y,s,t){
+ ctx.save();ctx.translate(x,y);ctx.strokeStyle='#cabfff';ctx.lineWidth=Math.max(1,s*.022);ctx.globalAlpha=.8;
+ for(let i=0;i<5;i++){ctx.beginPath();ctx.moveTo((i-2)*s*.11,0);ctx.bezierCurveTo((i-2)*s*.1+Math.sin(t+i)*s*.15,s*.3,(i-2)*s*.1-Math.cos(t+i)*s*.15,s*.5,(i-2)*s*.1,s*.7);ctx.stroke();}
+ ctx.shadowColor='#c3aeff';ctx.shadowBlur=s*.3;oval(0,-s*.1,s*.35,s*.25,'rgba(194,170,255,.65)','#e5d4ff');ctx.restore();
+}
+function natureScene(now,type){
+ const W=canvas.width,H=canvas.height,t=scene==='launch'?(now-startedAt)/1000:0,drift=updateSway();
+ if(scene==='armed')return;
+ const tilt=elevation!==null&&baseElevation!==null?clamp(elevation-baseElevation,-.15,.45):0;
+ const roof=clamp(anchor.y*H+Math.tan(tilt)*H*.8,H*.28,H*.9),cx=(anchor.x+anchor.w/2)*W;
+ ctx.save();ctx.translate(drift*W*.1,0);
+ for(let i=0;i<18;i++){
+  const start=i*.28;if(t<start)continue;const r=ease((t-start)/1.7),col=i%4,row=Math.floor(i/4);
+  const tx=W*(.13+col*.245+Math.sin(i*2.4)*.025)+Math.sin(t*.5+i)*W*.025;
+  const ty=H*(.21+row*.11+Math.cos(i*1.7)*.018)+Math.cos(t*.7+i)*H*.012;
+  const x=cx*(1-r)+tx*r,y=(roof+H*.1)*(1-r)+ty*r,s=W*(.16+(i%3)*.025);
+  ctx.save();ctx.globalAlpha=r;if(r<1){ctx.beginPath();ctx.rect(-W,0,W*3,roof);ctx.clip();}
+  if(type==='forest'){
+   const kind=(i+row)%4;if(kind===0)magicBox(x,y,s*.7,t+i);else if(kind===2)mushroom(x,y,s,t+i);else tree(x,y,s,t+i);
+  }else{
+   if(i%5===0)seal(x,y,s,t+i);else if(i%5===1||i%5===3)dolphin(x,y,s,t+i,i%2?-1:1);else if(i%5===2)jelly(x,y,s*.7,t+i);else magicBox(x,y,s*.5,t+i,'#83eaff');
+  }
+  ctx.restore();
+ }
+ const fade=ease(t/2);
+ for(let i=0;i<48;i++){
+  const x=W*(.04+((i*.618)% .92))+Math.sin(t*.4+i)*W*.025;
+  const y=H*(.15+((i*.137+t*.007)% .52));
+  ctx.save();ctx.globalAlpha=fade*(.25+.4*Math.abs(Math.sin(t+i)));
+  if(type==='forest'){
+   ctx.shadowColor='#d9ffc4';ctx.shadowBlur=8;oval(x,y,W*.0035,W*.0035,'#e1ffc6');
+   if(i%7===0){ctx.shadowBlur=0;oval(x-4,y,4+Math.sin(t*8+i)*2,3,'#c8b5ff');oval(x+4,y,4+Math.sin(t*8+i)*2,3,'#90e6e2');}
+  }else{
+   ctx.lineWidth=1;oval(x,y,W*(.005+(i%4)*.003),W*(.005+(i%4)*.003),null,'#b8efff');
+   if(i%6===0){ctx.globalAlpha=fade*.7;ctx.fillStyle='#ffc19d';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+W*.025,y-W*.009);ctx.lineTo(x+W*.025,y+W*.009);ctx.closePath();ctx.fill();oval(x+W*.04,y,W*.023,W*.011,'#ffc19d');}
+  }
+  ctx.restore();
+ }
+ ctx.restore();status(t<5?'Tilt left or right ↔':'');
+}
+
 function gateMusic(on){if(master&&audio)master.gain.setTargetAtTime(on ? .12 : 0,audio.currentTime,.08);}
 function note(midi,start,length,volume){const o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=440*Math.pow(2,(midi-69)/12);g.gain.setValueAtTime(.001,start);g.gain.exponentialRampToValueAtTime(volume,start+.025);g.gain.exponentialRampToValueAtTime(.001,start+length);o.connect(g);g.connect(master);o.start(start);o.stop(start+length+.03);o.onended=()=>{o.disconnect();g.disconnect();};}
 function boing(){if(!audio||audio.state!=='running')return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.frequency.setValueAtTime(520,t);o.frequency.exponentialRampToValueAtTime(160,t+.16);o.frequency.exponentialRampToValueAtTime(680,t+.45);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.3,t+.03);g.gain.exponentialRampToValueAtTime(.001,t+.55);o.connect(g);g.connect(master);o.start(t);o.stop(t+.6);o.onended=()=>{o.disconnect();g.disconnect();};}
 function initAudio(){
  try{const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
  if(!audio){audio=new Audio();master=audio.createGain();master.gain.value=0;audioOutput=audio.createMediaStreamDestination();master.connect(audio.destination);master.connect(audioOutput);}audio.resume().catch(()=>{});
- if(!musicTimer){nextNote=audio.currentTime+.1;noteIndex=0;musicTimer=setInterval(()=>{if(audio.state!=='running')return;if(nextNote<audio.currentTime)nextNote=audio.currentTime+.05;while(nextNote<audio.currentTime+.2){const melody=[72,79,76,67,74,81,69,76];note(melody[noteIndex%8],nextNote,.28,.32);if(noteIndex%4===0)note(48+(noteIndex%8===0?0:7),nextNote,.7,.3);nextNote+=.44;noteIndex++;}},100);}
+ if(!musicTimer){nextNote=audio.currentTime+.1;noteIndex=0;musicTimer=setInterval(()=>{if(audio.state!=='running')return;if(nextNote<audio.currentTime)nextNote=audio.currentTime+.05;while(nextNote<audio.currentTime+.2){const melody=world==='forest'?[72,76,79,83,79,76,74,79]:world==='ocean'?[67,74,79,81,79,74,71,74]:[72,79,76,67,74,81,69,76];note(melody[noteIndex%8],nextNote,.28,.32);if(noteIndex%4===0)note(48+(noteIndex%8===0?0:7),nextNote,.7,.3);nextNote+=.44;noteIndex++;}},100);}
  }catch{}
 }
 function canRecord(){return typeof MediaRecorder!=='undefined'&&typeof canvas.captureStream==='function';}
 function mime(){return typeof MediaRecorder.isTypeSupported==='function'?['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4','video/webm;codecs=vp8,opus','video/webm'].find(t=>MediaRecorder.isTypeSupported(t))||'':'';}
-function controls(){const locked=recording||stopping||busy||countdownEnd>0;for(const id of ['photoMode','switchCamera','close','delay','gallery'])$(id).disabled=locked;$('gallery').disabled=locked||!lastBlob;$('videoMode').disabled=locked||!canRecord();$('shutter').disabled=busy||stopping;$('shutter').classList.toggle('video',mode==='video');$('shutter').classList.toggle('recording',recording);$('shutter').setAttribute('aria-label',recording?'Stop recording':countdownEnd?'Cancel countdown':mode==='video'?'Record video':'Take photo');}
+function controls(){const locked=recording||stopping||busy||countdownEnd>0;for(const id of ['photoMode','switchCamera','close','delay','gallery','spaceWorld','forestWorld','oceanWorld'])$(id).disabled=locked;$('gallery').disabled=locked||!lastBlob;$('videoMode').disabled=locked||!canRecord();$('shutter').disabled=busy||stopping;$('shutter').classList.toggle('video',mode==='video');$('shutter').classList.toggle('recording',recording);$('shutter').setAttribute('aria-label',recording?'Stop recording':countdownEnd?'Cancel countdown':mode==='video'?'Record video':'Take photo');}
 function setMode(next){if(recording||stopping||busy||countdownEnd)return;mode=next;$('photoMode').classList.toggle('selected',mode==='photo');$('videoMode').classList.toggle('selected',mode==='video');controls();}
 $('photoMode').onclick=()=>setMode('photo');$('videoMode').onclick=()=>setMode('video');
 $('delay').onclick=()=>{countdown=({0:3,3:5,5:0})[countdown];$('delay').textContent=countdown+'s';$('delay').setAttribute('aria-label',countdown?'Countdown '+countdown+' seconds':'Countdown off');};
 function cancelCountdown(){countdownEnd=0;$('count').hidden=true;controls();}
 function showPreview(){if(!lastBlob)return;reviewing=true;gateMusic(false);$('review').hidden=false;$('hud').hidden=true;const isVideo=lastBlob.type.startsWith('video/');$('photoPreview').hidden=isVideo;$('videoPreview').hidden=!isVideo;if(isVideo){$('videoPreview').src=lastURL;$('videoPreview').play().catch(()=>{});}else $('photoPreview').src=lastURL;}
-function remember(blob){if(lastURL)URL.revokeObjectURL(lastURL);lastBlob=blob;lastURL=URL.createObjectURL(blob);const ext=blob.type.startsWith('image/')?'jpg':blob.type.includes('mp4')?'mp4':'webm';lastFile=new File([blob],`TIP-Spaceport-${Date.now()}.${ext}`,{type:blob.type});controls();if(active)showPreview();}
+function remember(blob){if(lastURL)URL.revokeObjectURL(lastURL);lastBlob=blob;lastURL=URL.createObjectURL(blob);const ext=blob.type.startsWith('image/')?'jpg':blob.type.includes('mp4')?'mp4':'webm';lastFile=new File([blob],`TIP-BlackBox-${Date.now()}.${ext}`,{type:blob.type});controls();if(active)showPreview();}
 function retake(){reviewing=false;$('videoPreview').pause();$('review').hidden=true;$('hud').hidden=false;resize();video.play().catch(()=>tell('Close and reopen the camera to continue.'));}
 function cleanupRecording(){recordStream?.getVideoTracks().forEach(t=>t.stop());recordStream=null;clearTimeout(limitTimer);}
 function stopRecording(){if(!recorder||recorder.state==='inactive'||stopping)return;stopping=true;controls();clearTimeout(limitTimer);recorder.stop();}
@@ -189,10 +284,10 @@ function startRecording(){
 async function performCapture(){if(!active||reviewing||busy||recording||stopping)return;busy=true;controls();try{if(mode==='video')startRecording();else{const blob=await new Promise(resolve=>canvas.toBlob(resolve,'image/jpeg',.95));if(!blob)throw new Error('Empty image');remember(blob);}}catch(error){tell('Capture failed. Please try again.');console.error(error);}busy=false;controls();}
 $('shutter').onclick=()=>{if(!active||reviewing||busy||stopping)return;initAudio();if(recording){stopRecording();return;}if(countdownEnd){cancelCountdown();return;}if(countdown){countdownEnd=performance.now()+countdown*1000;$('count').firstElementChild.textContent=countdown;$('count').hidden=false;controls();}else performCapture();};
 function download(){const a=document.createElement('a');a.href=lastURL;a.download=lastFile.name;a.rel='noopener';document.body.appendChild(a);a.click();a.remove();tell('Check Files or Downloads. Use your phone’s save option to add it to Photos.');}
-async function saveOrShare(){if(!lastFile)return;try{if(navigator.share&&navigator.canShare?.({files:[lastFile]})){await navigator.share({files:[lastFile],title:'My Black Box Spaceport moment'});return;}}catch(error){if(error.name==='AbortError')return;}download();}
+async function saveOrShare(){if(!lastFile)return;try{if(navigator.share&&navigator.canShare?.({files:[lastFile]})){await navigator.share({files:[lastFile],title:'My Black Box Worlds moment'});return;}}catch(error){if(error.name==='AbortError')return;}download();}
 $('save').onclick=saveOrShare;$('share').onclick=saveOrShare;$('back').onclick=retake;$('retake').onclick=retake;$('gallery').onclick=showPreview;
-$('sound').onclick=()=>{soundOn=!soundOn;initAudio();$('sound').setAttribute('aria-pressed',String(soundOn));$('sound').setAttribute('aria-label',soundOn?'Mute space sounds':'Enable space sounds');$('sound').textContent=soundOn?'♫':'♪';if(!soundOn)gateMusic(false);};
-function resetScene(){target=null;candidate=null;anchor=null;hits=0;lastSeen=0;lastCandidate=0;lastScan=0;failed=false;scene='scan';baseElevation=null;elevation=null;tiltHold=0;baseRoll=null;roll=0;sway=0;lastMotionAngle=null;$('launch').hidden=true;$('caption').textContent='';}
+$('sound').onclick=()=>{soundOn=!soundOn;initAudio();$('sound').setAttribute('aria-pressed',String(soundOn));$('sound').setAttribute('aria-label',soundOn?'Mute sounds':'Enable sounds');$('sound').textContent=soundOn?'♫':'♪';if(!soundOn)gateMusic(false);};
+function resetScene(){target=null;candidate=null;anchor=null;hits=0;lastSeen=0;lastCandidate=0;lastScan=0;failed=false;scene='scan';baseElevation=null;elevation=null;tiltHold=0;baseRoll=null;roll=0;sway=0;lastMotionAngle=null;$('caption').textContent='';}
 async function openCamera(){gateMusic(false);stream?.getTracks().forEach(t=>t.stop());stream=null;active=false;resetScene();stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:front?'user':'environment'},width:{ideal:1280},height:{ideal:720}}});video.srcObject=stream;video.muted=true;await video.play();resize();active=true;$('welcome').hidden=true;$('hud').hidden=false;controls();}
 $('start').onclick=async()=>{$('start').disabled=true;$('error').textContent='';const motion=requestTilt();initAudio();try{if(!isSecureContext||!navigator.mediaDevices?.getUserMedia)throw new Error('HTTPS_REQUIRED');await assetsReady;await openCamera();sensorAllowed=await motion;}catch(error){gateMusic(false);$('error').textContent=error.message==='HTTPS_REQUIRED'?'Open your HTTPS GitHub Pages link.':error.name==='NotAllowedError'?'Allow camera access, then try again.':'Could not start. Reopen in Safari or Chrome and retry.';console.error(error);}$('start').disabled=false;};
 $('switchCamera').onclick=async()=>{if(recording||stopping||busy||countdownEnd)return;$('switchCamera').disabled=true;front=!front;try{await openCamera();}catch(error){$('welcome').hidden=false;$('hud').hidden=true;$('error').textContent='Could not switch cameras. Tap Start camera to retry.';console.error(error);}$('switchCamera').disabled=false;};
@@ -203,9 +298,8 @@ function render(now){
  const W=canvas.width,H=canvas.height,s=Math.max(W/video.videoWidth,H/video.videoHeight),sw=W/s,sh=H/s;
  ctx.save();if(front){ctx.translate(W,0);ctx.scale(-1,1);}ctx.drawImage(video,(video.videoWidth-sw)/2,(video.videoHeight-sh)/2,sw,sh,0,0,W,H);ctx.restore();
  if(scene==='scan'&&!failed&&now-lastScan>=220){lastScan=now;try{inspect(now);}catch(error){failed=true;console.error(error);tell('Detection stopped. Close and reopen the camera.');}}
- $('launch').hidden=scene!=='armed'||recording||!!countdownEnd;
- if(scene==='armed'){spaceScene(now);const tiltAvailable=sensorAllowed&&elevation!==null;$('launch').textContent=tiltAvailable?'Tilt your phone up ↑':'Tap to reveal UFOs';status(tiltAvailable?'Tilt up ↑':'Tap to reveal');}
- else if(scene==='launch')spaceScene(now);else status(failed?'Box detection unavailable.':'Scan the box.');
+ if(scene==='armed'){drawWorld(now);status(sensorAllowed&&elevation!==null?'Tilt up ↑':'Tap the view to reveal');}
+ else if(scene==='launch')drawWorld(now);else status(failed?'Box detection unavailable.':'Scan the box.');
  gateMusic(soundOn&&scene==='launch');
  if(recording)$('timer').textContent=`● 00:${String(Math.floor((now-recordStarted)/1000)).padStart(2,'0')} / 00:15`;
  if(countdownEnd){const left=Math.ceil((countdownEnd-now)/1000);if(left>0)$('count').firstElementChild.textContent=left;else{countdownEnd=0;$('count').hidden=true;performCapture();}}
